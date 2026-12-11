@@ -37,7 +37,8 @@
   .segbar b{font-size:13px}
   .segbar:hover,.segbar.sel{border-color:#38bdf8}
   .segbar small{display:block;color:#94a3b8;font-size:10px}
-  .tubloco{flex:0 0 84px;text-align:center}
+  .tubloco{flex:0 0 84px;text-align:center;position:relative}
+  .tudot{position:absolute;top:-3px;right:10px;width:11px;height:11px}
   .tu{width:66px;height:66px;border-radius:50%;margin:0 auto;padding:0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .tu .dentro{width:52px;height:52px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0}
   .tu:hover .dentro,.tu.sel .dentro{background:#0f172a;box-shadow:0 0 0 2px #38bdf8}
@@ -117,8 +118,7 @@
         <span><i style="background:#ef4444"></i>&gt; 66% — cheio de demanda</span>
         <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b></span>
         <span>o <b>anel (rosca)</b> do TU mostra a carga dele numa cor só — verde, laranja ou vermelho conforme a carga; o <b>branco é o caminho</b> que o arco ainda vai percorrer. Anel vazio = em dia · anel cheio = contaminado</span>
-        <span><span class="pontopisca" style="margin-right:5px"></span>piscando = defeito/informação nova naquele trecho</span>
-        <span><span class="pontopisca evento" style="margin-right:5px"></span>piscando em vermelho = evento vigente naquele trecho</span>
+        <span><span class="pontopisca evento" style="margin-right:5px"></span>bolinha vermelha piscando = evento vigente (no segmento ou no TU); defeito comum não pisca — aparece no detalhe ao tocar no TU/segmento</span>
       </div>
       <p class="muted" style="margin-bottom:4px">Trecho todo nesta carteira: <b style="color:#e2e8f0">960 ordens abertas localizadas</b> · <b style="color:#e2e8f0">238 em backlog</b> · 2.703 itens localizados (de 2.739; 32 de pátio e 4 sem localização ficam fora das contas).</p>
       <p style="margin:4px 0 0"><button class="link170" onclick="showSeg170()">+ 12 ordens abertas no código E157170 (TU 157 → TU 170) — trecho além do fim (km 165+364), mostradas à parte</button></p>
@@ -233,8 +233,12 @@ const TU_KM = {85:'85+970',94:'94+282',105:'105+322',113:'113+917',121:'121+777'
 // e "linha" é 'L1', 'L2' ou null (linha não confirmada/informada → marcador piscante
 // no meio do segmento, entre as duas barras). Para desligar o pisca de um defeito,
 // apague a entrada dele desta lista; para ligar um novo, acrescente uma entrada.
-// "evento:true" = EVENTO VIGENTE (regra do André, 11/12/2026): o pisca fica VERMELHO
-// (ex.: trilho quebrado do km 92+839); defeito comum pisca âmbar.
+// "evento:true" = EVENTO VIGENTE (regras do André, 11/12/2026): SÓ evento vigente
+// tem bolinha piscando, UMA só, em VERMELHO (ex.: trilho quebrado do km 92+839).
+// Defeito comum NÃO pisca — só aparece no detalhe ao tocar no TU/segmento.
+// Evento de segmento: entrada com "seg" (+ "linha" L1/L2 ou null = bolinha no meio
+// do segmento). Evento de TU: entrada com "tu":85|94|... (sem seg) = bolinha
+// piscando no TU.
 const DEFEITOS = [
   {seg:0, linha:'L1', titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); sem OM gerada e não programado; ponto em ilha de dormentes de madeira.'},
   {seg:1, linha:'L2', titulo:'Laudo de ultrassom vencido — km 86+170, Linha 2', detalhe:'laudo vencido em 06/12, aguardando encerramento (Resenha CMA de 10/12).'},
@@ -385,18 +389,17 @@ function montaEsquema(){
   for(let i=0;i<10;i++){
     const s = DATA.segs[i];
     const p2 = cargaSeg(i,'L2'), p1 = cargaSeg(i,'L1');
-    const pisca2 = temDefeito(i,'L2'), pisca1 = temDefeito(i,'L1');
     const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
-    const meio = defeitosSeg(i).some(function(d){ return !d.linha; });
     const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += '<div class="segbloco">'
-      + '<button class="segbar'+(ev2?' pisca-evento':(pisca2?' pisca':''))+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+corCarga(p2)+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2 · carga</small><b style="color:'+corCarga(p2)+'">'+fmt(p2)+'</b> <span class="muted">'+s.L2.ab+' abertas</span>'+(pisca2?' <span class="pontopisca'+(ev2?' evento':'')+'" title="'+(ev2?'Evento vigente nesta linha':'Defeito aberto nesta linha')+'"></span>':'')+'</button>'
-      + (meio ? '<div class="segmeio"><span class="pontopisca'+(meioEv?' evento':'')+'" title="'+(meioEv?'Evento vigente neste segmento':'Defeito aberto neste segmento (linha não confirmada)')+'"></span></div>' : '')
-      + '<button class="segbar'+(ev1?' pisca-evento':(pisca1?' pisca':''))+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+corCarga(p1)+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1 · carga</small><b style="color:'+corCarga(p1)+'">'+fmt(p1)+'</b> <span class="muted">'+s.L1.ab+' abertas</span>'+(pisca1?' <span class="pontopisca'+(ev1?' evento':'')+'" title="'+(ev1?'Evento vigente nesta linha':'Defeito aberto nesta linha')+'"></span>':'')+'</button>'
+      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+corCarga(p2)+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2 · carga</small><b style="color:'+corCarga(p2)+'">'+fmt(p2)+'</b> <span class="muted">'+s.L2.ab+' abertas</span>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+'</button>'
+      + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
+      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+corCarga(p1)+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1 · carga</small><b style="color:'+corCarga(p1)+'">'+fmt(p1)+'</b> <span class="muted">'+s.L1.ab+' abertas</span>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+'</button>'
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = carga(a);
-      h += '<div class="tubloco"><button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+corCarga(p)+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span></div>';
+      const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
+      h += '<div class="tubloco">'+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+corCarga(p)+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span></div>';
     }
   }
   h += '<div class="fim">Fim<br>165+364</div>';
@@ -452,8 +455,9 @@ function showTU(t){
   marca('.tu[data-tu="'+t+'"]');
   let h = '<h2>TU '+t+' — km '+TU_KM[t]+' · carteira do TU</h2>' + chips(a);
   const j = TU_LIST.indexOf(t), viz = [];
-  for(const si of [j, j+1]) for(const d of defeitosSeg(si)) viz.push({titulo: d.titulo+' — segmento '+DATA.segs[si].nome, detalhe: d.detalhe});
-  h += caixaDefeitos(viz, 'Defeito aberto em segmento vizinho a este TU — piscando no esquemático:');
+  for(const d of DEFEITOS) if(d.tu===t) viz.push(d);
+  for(const si of [j, j+1]) for(const d of defeitosSeg(si)) viz.push({titulo: d.titulo+' — segmento '+DATA.segs[si].nome, detalhe: d.detalhe, evento: d.evento});
+  h += caixaDefeitos(viz, 'Defeito aberto em segmento vizinho a este TU:');
   h += '<p class="muted">Abertas por linha — Linha 1: '+a.byline.L1.ab+' (backlog '+a.byline.L1.backlog+') · Linha 2: '+a.byline.L2.ab+' (backlog '+a.byline.L2.backlog+') · sem linha definida: '+a.byline.SL.ab+' (backlog '+a.byline.SL.backlog+').</p>';
   h += '<h3 style="margin:14px 0 4px">Ordens abertas ('+a.items.length+')</h3>' + tabela(a.items, true);
   document.getElementById('detalhe').innerHTML = h;
@@ -464,7 +468,7 @@ function showSeg(i, ln){
   marca('.segbar[data-seg="'+i+'"][data-ln="'+ln+'"]');
   let h = '<h2>Segmento '+s.nome+' — '+(ln==='L1' ? 'Linha 1' : 'Linha 2')+'</h2>' + chips(a, cargaSeg(i, ln));
   const defs = defeitosSeg(i).filter(function(d){ return d.linha===ln || !d.linha; });
-  h += caixaDefeitos(defs, 'Defeito aberto aqui — é por isso que este segmento está piscando no esquemático:');
+  h += caixaDefeitos(defs, 'Defeito aberto aqui:');
   h += '<p class="muted">Segmento inteiro: '+s.all.ab+' abertas · '+s.all.backlog+' em backlog · carga '+fmt(carga(s.all))+' · saúde '+fmt(saude(s.all))+'.</p>';
   h += '<h3 style="margin:14px 0 4px">Ordens abertas nesta linha ('+a.items.length+')</h3>' + tabela(a.items, false);
   if(s.SL.ab>0){
