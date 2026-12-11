@@ -64,12 +64,15 @@
   /* alerta de defeito — pisca */
   @keyframes pisca{0%,100%{opacity:1}50%{opacity:.12}}
   .pontopisca{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 7px #f59e0b;animation:pisca 1s ease-in-out infinite;vertical-align:middle}
+  .pontopisca.evento{background:#ef4444;box-shadow:0 0 9px #ef4444}
+  .selo-evt{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
   @keyframes piscaFundo{0%,100%{background:#7f1d1d}50%{background:#dc2626}}
   #alarme{display:none;margin:0 0 14px;padding:14px 16px;border-radius:12px;color:#fff;animation:piscaFundo 1.1s linear infinite;box-shadow:0 0 18px rgba(220,38,38,.55)}
   #alarme .a-tit{font-size:20px;font-weight:900;letter-spacing:.4px}
   #alarme .a-det{margin-top:4px;font-size:14px}
   #alarme button{margin-top:10px;background:#fff;color:#991b1b;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
   .segbar.pisca{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b inset}
+  .segbar.pisca-evento{border-color:#ef4444;box-shadow:0 0 0 1px #ef4444 inset}
   .segmeio{text-align:center;line-height:0;padding:1px 0}
   .alerta{background:#451a03;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin:10px 0}
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
@@ -115,6 +118,7 @@
         <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b></span>
         <span>o <b>anel (rosca)</b> do TU mostra a carga dele numa cor só — verde, laranja ou vermelho conforme a carga; o <b>branco é o caminho</b> que o arco ainda vai percorrer. Anel vazio = em dia · anel cheio = contaminado</span>
         <span><span class="pontopisca" style="margin-right:5px"></span>piscando = defeito/informação nova naquele trecho</span>
+        <span><span class="pontopisca evento" style="margin-right:5px"></span>piscando em vermelho = evento vigente naquele trecho</span>
       </div>
       <p class="muted" style="margin-bottom:4px">Trecho todo nesta carteira: <b style="color:#e2e8f0">960 ordens abertas localizadas</b> · <b style="color:#e2e8f0">238 em backlog</b> · 2.703 itens localizados (de 2.739; 32 de pátio e 4 sem localização ficam fora das contas).</p>
       <p style="margin:4px 0 0"><button class="link170" onclick="showSeg170()">+ 12 ordens abertas no código E157170 (TU 157 → TU 170) — trecho além do fim (km 165+364), mostradas à parte</button></p>
@@ -229,13 +233,15 @@ const TU_KM = {85:'85+970',94:'94+282',105:'105+322',113:'113+917',121:'121+777'
 // e "linha" é 'L1', 'L2' ou null (linha não confirmada/informada → marcador piscante
 // no meio do segmento, entre as duas barras). Para desligar o pisca de um defeito,
 // apague a entrada dele desta lista; para ligar um novo, acrescente uma entrada.
+// "evento:true" = EVENTO VIGENTE (regra do André, 11/12/2026): o pisca fica VERMELHO
+// (ex.: trilho quebrado do km 92+839); defeito comum pisca âmbar.
 const DEFEITOS = [
   {seg:0, linha:'L1', titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); sem OM gerada e não programado; ponto em ilha de dormentes de madeira.'},
   {seg:1, linha:'L2', titulo:'Laudo de ultrassom vencido — km 86+170, Linha 2', detalhe:'laudo vencido em 06/12, aguardando encerramento (Resenha CMA de 10/12).'},
   {seg:1, linha:null, titulo:'Carro controle P0 — km 88+900', detalhe:'prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026); linha não confirmada — por isso o marcador pisca no meio do segmento; a conferir na carteira.'},
   {seg:7, linha:'L1', titulo:'Defeito de ultrassom — km 146+686, Linha 1', detalhe:'detectado em 07/12; prazo de retirada de 90 dias (≈ 07/03/2027); não consta na carteira e não programado.'},
   {seg:7, linha:null, titulo:'Carro controle P0 — km 142+800', detalhe:'prioridade máxima na planilha ICC 2026-011; mesmo bloco do registro do km 142+783 (diagnóstico NOK); linha não informada — por isso o marcador pisca no meio do segmento; a conferir na carteira.'},
-  {seg:1, linha:null, titulo:'Evento EFC — trilho quebrado no km 92+839 (área do TU 094)', detalhe:'ocupação do circuito de via do TU 094 desde 11/12 às 03:21, após a circulação do M114; às 06:18 o Delta 251 identificou a causa: trilho quebrado no km 92+839 (o informe do grupo EFC registra lado esquerdo; prévias de outros grupos registram lado direito — divergência entre as fontes); A016 com chegada prevista às 06:40 e corretiva pela equipe VP; evento em andamento — sem interdição total da circulação informada; linha não confirmada, por isso o marcador fica no meio do segmento.'}
+  {seg:1, linha:null, evento:true, titulo:'Evento EFC — trilho quebrado no km 92+839 (área do TU 094)', detalhe:'ocupação do circuito de via do TU 094 desde 11/12 às 03:21, após a circulação do M114; às 06:18 o Delta 251 identificou a causa: trilho quebrado no km 92+839 (o informe do grupo EFC registra lado esquerdo; prévias de outros grupos registram lado direito — divergência entre as fontes); A016 com chegada prevista às 06:40 e corretiva pela equipe VP; evento em andamento — sem interdição total da circulação informada; linha não confirmada, por isso o marcador fica no meio do segmento.'}
 ];
 /* ALARME DE INTERDIÇÃO — a Aia liga/desliga este bloco ao ler os grupos.
    ativo:true quando a ferrovia estiver trancada/interditada no trecho do André
@@ -276,10 +282,11 @@ function iniciaAlarme(){
 }
 function defeitosSeg(i){ return DEFEITOS.filter(function(d){ return d.seg===i; }); }
 function temDefeito(i, ln){ return DEFEITOS.some(function(d){ return d.seg===i && d.linha===ln; }); }
+function temEvento(i, ln){ return DEFEITOS.some(function(d){ return d.seg===i && d.linha===ln && d.evento; }); }
 function caixaDefeitos(lista, titulo){
   if(!lista || lista.length===0) return '';
   let h = '<div class="alerta"><div class="alerta-tit">⚠ '+titulo+'</div><ul>';
-  for(const d of lista) h += '<li><span class="selo-def">⚠ defeito</span> <b>'+d.titulo+'</b> — '+d.detalhe+'</li>';
+  for(const d of lista) h += '<li>'+(d.evento ? '<span class="selo-evt">● evento vigente</span>' : '<span class="selo-def">⚠ defeito</span>')+' <b>'+d.titulo+'</b> — '+d.detalhe+'</li>';
   return h + '</ul></div>';
 }
 
@@ -379,11 +386,13 @@ function montaEsquema(){
     const s = DATA.segs[i];
     const p2 = cargaSeg(i,'L2'), p1 = cargaSeg(i,'L1');
     const pisca2 = temDefeito(i,'L2'), pisca1 = temDefeito(i,'L1');
+    const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
     const meio = defeitosSeg(i).some(function(d){ return !d.linha; });
+    const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += '<div class="segbloco">'
-      + '<button class="segbar'+(pisca2?' pisca':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+corCarga(p2)+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2 · carga</small><b style="color:'+corCarga(p2)+'">'+fmt(p2)+'</b> <span class="muted">'+s.L2.ab+' abertas</span>'+(pisca2?' <span class="pontopisca" title="Defeito aberto nesta linha"></span>':'')+'</button>'
-      + (meio ? '<div class="segmeio"><span class="pontopisca" title="Defeito aberto neste segmento (linha não confirmada)"></span></div>' : '')
-      + '<button class="segbar'+(pisca1?' pisca':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+corCarga(p1)+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1 · carga</small><b style="color:'+corCarga(p1)+'">'+fmt(p1)+'</b> <span class="muted">'+s.L1.ab+' abertas</span>'+(pisca1?' <span class="pontopisca" title="Defeito aberto nesta linha"></span>':'')+'</button>'
+      + '<button class="segbar'+(ev2?' pisca-evento':(pisca2?' pisca':''))+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+corCarga(p2)+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2 · carga</small><b style="color:'+corCarga(p2)+'">'+fmt(p2)+'</b> <span class="muted">'+s.L2.ab+' abertas</span>'+(pisca2?' <span class="pontopisca'+(ev2?' evento':'')+'" title="'+(ev2?'Evento vigente nesta linha':'Defeito aberto nesta linha')+'"></span>':'')+'</button>'
+      + (meio ? '<div class="segmeio"><span class="pontopisca'+(meioEv?' evento':'')+'" title="'+(meioEv?'Evento vigente neste segmento':'Defeito aberto neste segmento (linha não confirmada)')+'"></span></div>' : '')
+      + '<button class="segbar'+(ev1?' pisca-evento':(pisca1?' pisca':''))+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+corCarga(p1)+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1 · carga</small><b style="color:'+corCarga(p1)+'">'+fmt(p1)+'</b> <span class="muted">'+s.L1.ab+' abertas</span>'+(pisca1?' <span class="pontopisca'+(ev1?' evento':'')+'" title="'+(ev1?'Evento vigente nesta linha':'Defeito aberto nesta linha')+'"></span>':'')+'</button>'
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = carga(a);
