@@ -79,6 +79,7 @@
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
   .alerta ul{margin:4px 0 2px}
   .selo-def{display:inline-block;background:#f59e0b;color:#0f172a;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+  .selo-aguarda{display:inline-block;background:#475569;color:#f1f5f9;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap}
   /* histórico */
   .busca{width:100%;box-sizing:border-box;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:10px 12px;font-size:15px;margin:6px 0 14px}
   .busca:focus{outline:none;border-color:#38bdf8}
@@ -182,9 +183,9 @@
       <p><b>Carga (o que os anéis mostram):</b> Carga% = 100% − Saúde%. O anel (rosca) de cada TU preenche o arco correspondente à carga de demandas abertas dele, numa cor só, conforme o nível: <b>verde</b> (leve) → <b>laranja</b> → <b>vermelho</b> (cheio, contaminado, não cumprindo); o restante do anel fica branco — é o caminho que o arco ainda vai percorrer — e o centro guarda o número da carga. Anel cheio (100%) = TU contaminado. Quando a demanda é executada (no prazo ou depois), ela sai das abertas e o arco diminui.</p>
       <ul>
         <li><b>Defeito de ultrassom — km 146+686, Linha 1</b> — entre o TU 139 e o TU 149. Detectado em 07/12; prazo de retirada de 90 dias (≈ 07/03/2027). <span class="chip no">não consta na carteira</span> <span class="chip no">não programada</span></li>
-        <li><b>Carro controle P0 — km 83+935, Linha 1</b> — do início do trecho ao TU 085. Detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); ponto em ilha de dormentes de madeira. <span class="chip no">sem OM gerada</span> <span class="chip no">não programada</span></li>
+        <li><b>Carro controle P0 — km 83+935, Linha 1</b> — do início do trecho ao TU 085. Detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); ponto em ilha de dormentes de madeira. <span class="chip no">aguardando OM</span> <span class="chip no">não programada</span></li>
         <li><b>Laudo de ultrassom vencido — km 86+170, Linha 2</b> — entre o TU 085 e o TU 094. Vencido em 06/12, aguardando encerramento (Resenha CMA de 10/12). <span class="chip mid">aguardando encerramento</span></li>
-        <li><b>Carro controle P0 — km 88+900</b> — entre o TU 085 e o TU 094. Prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026). <span class="chip mid">a conferir na carteira</span></li>
+        <li><b>Carro controle P0 — km 88+900</b> — entre o TU 085 e o TU 094. Prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026); conferido na carteira filtrada em 11/12: sem OM aberta correspondente. <span class="chip no">aguardando OM</span></li>
         <li><b>Carro controle P0 — km 142+800</b> — entre o TU 139 e o TU 149. Prioridade máxima na planilha ICC 2026-011; mesmo bloco do registro do km 142+783 (diagnóstico NOK). <span class="chip mid">a conferir na carteira</span></li>
         <li><b>Juntas metálicas ativas (5):</b> km 86+985 e 86+995 (assentadas em 05/12) — entre o TU 085 e o TU 094; km 147+820, 147+990 e 147+997 (assentadas em 25/11) — entre o TU 139 e o TU 149. Eliminação ainda sem data programada.</li>
       </ul>
@@ -249,7 +250,7 @@
   </div>
 </main>
 <footer>
-  <p><b>Como a carga é calculada (regra de 10/12/2026):</b> a carga mede <b>tudo que está aberto e não tratado</b> no local — quanto maior a demanda, pior o local. Carga% = 100 × (peso das demandas abertas ÷ total de itens da área), contando <b>todos os itens da carteira, inclusive os de sinalização (SEM OM)</b>. Cada demanda aberta pesa conforme o prazo: <b>em prazo = 0,5</b>, <b>aguardando tolerância = 1</b>, <b>backlog = 2</b> (itens “fora de prazo” entram como backlog). Os itens encerrados (tratados) entram no total e fazem a carga cair. <b>Defeito ativo</b> (ultrassom, carro controle, Sensitiva) soma <b>+20 pontos</b> de carga na linha do segmento onde ele está (+10 em cada linha quando a linha do defeito não é conhecida). Saúde% = 100% − Carga%. Os números vêm da carteira <b>“1. MAPA_PROG - Eletro e Amv Super - VTM 04.xlsx” de 11/12/2026</b> (a mais recente, enviada pelo André).</p>
+  <p><b>Como a carga é calculada (regra de 10/12/2026):</b> a carga mede <b>tudo que está aberto e não tratado</b> no local — quanto maior a demanda, pior o local. Carga% = 100 × (peso das demandas abertas ÷ total de itens da área), contando <b>todos os itens da carteira, inclusive os de sinalização (SEM OM)</b>. Cada demanda aberta pesa conforme o prazo: <b>em prazo = 0,5</b>, <b>aguardando tolerância = 1</b>, <b>backlog = 2</b> (itens “fora de prazo” entram como backlog). Os itens encerrados (tratados) entram no total e fazem a carga cair. <b>Defeito ativo</b> (ultrassom, carro controle, Sensitiva) soma <b>+20 pontos</b> de carga na linha do segmento onde ele está (+10 em cada linha quando a linha do defeito não é conhecida). <b>Exceção (regra de 11/12/2026):</b> defeito de <b>carro controle ainda sem OM</b> fica listado no painel com o selo <b>“aguardando OM”</b>, mas <b>não soma na carga</b> enquanto não tiver OM — sem OM não dá pra julgar o impacto; a partir da OM, entra no cálculo normalmente. Saúde% = 100% − Carga%. Os números vêm da carteira <b>“1. MAPA_PROG - Eletro e Amv Super - VTM 04.xlsx” de 11/12/2026</b> (a mais recente, enviada pelo André).</p>
   <p><b>Itens de sinalização sem OM entram na conta:</b> os itens de tipo “SEM OM” — na planilha, os de status sistema “-”, em geral itens de sinalização dos TUs — <b>contam na carga como qualquer demanda</b> (regra do André de 10/12/2026: demanda aberta é problema do local, tenha OM ou não). A contagem deles aparece no detalhe de cada TU/segmento e a lista de ordens abertas exibe todos os itens, com os sem OM marcados.</p>
   <p><b>Método:</b> item no TU conta no TU; item com km entre dois TUs conta no segmento entre eles (mesmas regras da análise da carteira por segmento × linha). A linha (L1/L2) vem do código de local (L0001/L0002) ou da citação na descrição (“LINHA 1/2”, “L1/L2”); quando não dá para derivar, o item entra como “sem linha definida” no detalhe do TU/segmento. Itens de pátio (PATIOVM) foram excluídos. As 12 ordens do código E157170 (TU 157 → TU 170, sem km na planilha) ficam num grupo à parte, porque parte delas pode estar além do fim do trecho (km 165+364).</p>
   <p>Fontes do resumo: 5 grupos de WhatsApp (somente leitura) — Informação PCM, Integração Eletrovia, EFC Transporte Sustentável, Report US e VTM - Liderança TEC — carteira MapaProg (11/12/2026), planilha do carro controle “ICC 2026-011- Planilha Integrada.xlsb” (lida em 10/12/2026) e PGS-003977. Nada aqui foi inventado: o que não está confirmado está marcado como pendente ou a conferir.</p>
@@ -271,10 +272,15 @@ const TU_KM = {85:'85+970',94:'94+282',105:'105+322',113:'113+917',121:'121+777'
 // Evento de segmento: entrada com "seg" (+ "linha" L1/L2 ou null = bolinha no meio
 // do segmento). Evento de TU: entrada com "tu":85|94|... (sem seg) = bolinha
 // piscando no TU.
+// "aguardaOM:true" = defeito de CARRO CONTROLE ainda SEM OM (regra do André,
+// 11/12/2026): o ponto ENTRA no painel e aparece no detalhe com o selo
+// "aguardando OM", mas NÃO soma peso na carga/saúde (sem OM não dá pra julgar
+// o impacto). Quando a OM for gerada, retire o "aguardaOM:true" da entrada —
+// aí o defeito passa a somar +20/+10 na carga como os demais.
 const DEFEITOS = [
-  {seg:0, linha:'L1', titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); sem OM gerada e não programado; ponto em ilha de dormentes de madeira.'},
+  {seg:0, linha:'L1', aguardaOM:true, titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); aguardando OM (sem OM gerada) e não programado — enquanto não tiver OM, fica listado mas não entra no cálculo da carga; ponto em ilha de dormentes de madeira.'},
   {seg:1, linha:'L2', titulo:'Laudo de ultrassom vencido — km 86+170, Linha 2', detalhe:'laudo vencido em 06/12, aguardando encerramento (Resenha CMA de 10/12).'},
-  {seg:1, linha:null, titulo:'Carro controle P0 — km 88+900', detalhe:'prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026); linha não confirmada — por isso o marcador pisca no meio do segmento; a conferir na carteira.'},
+  {seg:1, linha:null, aguardaOM:true, titulo:'Carro controle P0 — km 88+900', detalhe:'prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026); linha não confirmada; conferido na carteira filtrada em 11/12/2026: nenhuma OM aberta correspondente — aguardando OM; enquanto não tiver OM, fica listado mas não entra no cálculo da carga.'},
   {seg:7, linha:'L1', titulo:'Defeito de ultrassom — km 146+686, Linha 1', detalhe:'detectado em 07/12; prazo de retirada de 90 dias (≈ 07/03/2027); não consta na carteira e não programado.'},
   {seg:7, linha:null, titulo:'Carro controle P0 — km 142+800', detalhe:'prioridade máxima na planilha ICC 2026-011; mesmo bloco do registro do km 142+783 (diagnóstico NOK); linha não informada — por isso o marcador pisca no meio do segmento; a conferir na carteira.'},
   {seg:1, linha:null, evento:true, titulo:'Evento EFC — trilho quebrado no km 92+839 (área do TU 094)', detalhe:'ocupação do circuito de via do TU 094 desde 11/12 às 03:21, após a circulação do M114; às 06:18 o Delta 251 identificou a causa: trilho quebrado no km 92+839 (o informe do grupo EFC registra lado esquerdo; prévias de outros grupos registram lado direito — divergência entre as fontes); A016 com chegada prevista às 06:40 e corretiva pela equipe VP; evento em andamento — sem interdição total da circulação informada; linha não confirmada, por isso o marcador fica no meio do segmento.'}
@@ -322,7 +328,7 @@ function temEvento(i, ln){ return DEFEITOS.some(function(d){ return d.seg===i &&
 function caixaDefeitos(lista, titulo){
   if(!lista || lista.length===0) return '';
   let h = '<div class="alerta"><div class="alerta-tit">⚠ '+titulo+'</div><ul>';
-  for(const d of lista) h += '<li>'+(d.evento ? '<span class="selo-evt">● evento vigente</span>' : '<span class="selo-def">⚠ defeito</span>')+' <b>'+d.titulo+'</b> — '+d.detalhe+'</li>';
+  for(const d of lista) h += '<li>'+(d.evento ? '<span class="selo-evt">● evento vigente</span>' : '<span class="selo-def">⚠ defeito</span>')+(d.aguardaOM ? ' <span class="selo-aguarda">aguardando OM</span>' : '')+' <b>'+d.titulo+'</b> — '+d.detalhe+'</li>';
   return h + '</ul></div>';
 }
 
@@ -537,7 +543,7 @@ function cor(p){ return p>=90 ? '#4ade80' : (p>=70 ? '#facc15' : '#f87171'); }
 function carga(a){ return cargaCalc(a); }
 function cargaSeg(i, ln){
   let c = carga(DATA.segs[i][ln]);
-  for(const d of defeitosSeg(i)){ if(d.linha===ln) c += 20; else if(!d.linha) c += 10; }
+  for(const d of defeitosSeg(i)){ if(d.aguardaOM) continue; if(d.linha===ln) c += 20; else if(!d.linha) c += 10; }
   return Math.min(100, Math.round(c*10)/10);
 }
 function corCarga(c){ return c<33 ? '#4ade80' : (c<=66 ? '#fb923c' : '#ef4444'); }
@@ -627,7 +633,7 @@ function showTU(t){
   let h = '<h2>TU '+t+' — km '+TU_KM[t]+' · carteira do TU</h2>' + chips(a);
   const j = TU_LIST.indexOf(t), viz = [];
   for(const d of DEFEITOS) if(d.tu===t) viz.push(d);
-  for(const si of [j, j+1]) for(const d of defeitosSeg(si)) viz.push({titulo: d.titulo+' — segmento '+DATA.segs[si].nome, detalhe: d.detalhe, evento: d.evento});
+  for(const si of [j, j+1]) for(const d of defeitosSeg(si)) viz.push({titulo: d.titulo+' — segmento '+DATA.segs[si].nome, detalhe: d.detalhe, evento: d.evento, aguardaOM: d.aguardaOM});
   h += caixaDefeitos(viz, 'Defeito aberto em segmento vizinho a este TU:');
   h += '<p class="muted">Abertas por linha — Linha 1: '+a.byline.L1.ab+' (backlog '+a.byline.L1.backlog+') · Linha 2: '+a.byline.L2.ab+' (backlog '+a.byline.L2.backlog+') · sem linha definida: '+a.byline.SL.ab+' (backlog '+a.byline.SL.backlog+').</p>';
   h += '<h3 style="margin:14px 0 4px">Ordens abertas ('+a.items.length+')</h3>' + tabela(a.items, true);
