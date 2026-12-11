@@ -92,6 +92,12 @@
   .selo-hist{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap;margin-left:6px;vertical-align:middle}
   .selo-hist.def{background:#14532d;color:#bbf7d0}
   .selo-hist.man{background:#0c4a6e;color:#bae6fd}
+  /* programações */
+  .selo-prog{display:inline-block;background:#0c4a6e;color:#bae6fd;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap;margin-left:6px;vertical-align:middle}
+  .selo-exec{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;white-space:nowrap;margin-left:6px;vertical-align:middle}
+  .selo-exec.prog{background:#334155;color:#e2e8f0}
+  .selo-exec.feito{background:#14532d;color:#bbf7d0}
+  .selo-exec.perda{background:#7f1d1d;color:#fecaca}
 </style>
 </head>
 <body>
@@ -104,6 +110,7 @@
     <button class="tab ativa" id="tab-painel" onclick="aba('painel')">Painel</button>
     <button class="tab" id="tab-resumo" onclick="aba('resumo')">Resumo completo</button>
     <button class="tab" id="tab-historico" onclick="aba('historico')">Histórico</button>
+    <button class="tab" id="tab-programacoes" onclick="aba('programacoes')">Programações</button>
   </div>
 
   <div id="aba-painel">
@@ -213,6 +220,14 @@
       <p class="muted">Quando um defeito é resolvido, ele sai do radar (o pisca apaga no esquemático) e entra aqui. Use a busca para filtrar por km, TU, linha ou palavra (ex.: “125+930”, “TU 157”, “TLS”, “ultrassom”).</p>
       <input class="busca" id="busca-hist" type="search" placeholder="Buscar no histórico..." oninput="renderHistorico()">
       <div id="lista-historico"></div>
+    </section>
+  </div>
+
+  <div id="aba-programacoes" style="display:none">
+    <section>
+      <h2>Programações — quadros de programação do PCM</h2>
+      <p class="muted">Fonte: grupo Informação PCM (quadros de programação). Atualiza a cada leitura dos grupos.</p>
+      <div id="lista-programacoes"></div>
     </section>
   </div>
 </main>
@@ -333,6 +348,69 @@ function renderHistorico(){
   el.innerHTML = h;
 }
 
+// ===== PROGRAMAÇÕES — quadros de programação do grupo Informação PCM =====
+// Atualizar a cada leitura dos grupos: trocar só os dados desta lista.
+// ORDEM (regra do André, 11/12/2026): os itens seguem o sentido do trecho, do
+// início ao fim (km crescente, TU 085 → TU 157) — o mesmo sentido de leitura do
+// Resumo e do esquemático. NÃO ordenar por horário. Dentro de cada dia, manter
+// o agrupamento por faixa/equipe, apresentando as faixas/itens nessa ordem de
+// posição no trecho.
+// Campos de cada grupo: grupo (rótulo do bloco) e itens[]. Campos de cada item:
+// data, hora (quando houver), faixa (quando houver), equipe (responsável),
+// servico, local (TU/segmento por extenso, km, linha) e duracao (quando houver).
+// Execução: quando os reports entrarem, preencher status ('programado', 'feito'
+// ou 'perda') e, se houver, exec (detalhe da execução/perda) — o selo aparece no
+// card seguindo a mesma ordem do Resumo (programado × feito × perdas).
+const PROGRAMACOES = [
+  {grupo:'Hoje — 11/12/2026 · quadro D+1 (Judson)', itens:[
+    {data:'11/12/2026', hora:'13:00', faixa:'146840', equipe:'Rodrigo (Elétrica)', servico:'Preventiva elétrica da máquina de chave do TU 085 + substituição de dormente + substituição de fixação', local:'TU 085, Linha 2 · dormente no km 90+230, Linha 2 (entre o TU 085 e o TU 094) · fixação no km 82+905, Linha 2 (entre o início do trecho e o TU 085)', duracao:'3h', status:'programado'},
+    {data:'11/12/2026', hora:'06:30', faixa:'146839', equipe:'Ítalo (Linha)', servico:'Substituição de trilho', local:'km 91+815, Linha 1, lado direito — entre o TU 085 e o TU 094', duracao:'4h', status:'programado'},
+    {data:'11/12/2026', hora:'13:30', faixa:'147398', equipe:'Ronald (AMV)', servico:'Preventiva do TU 157, AMV 03 e 04', local:'TU 157 (km 157+303)', duracao:'3h', status:'programado'}
+  ]},
+  {grupo:'Semana S+1 — 14 a 20/12/2026 · quadro do Judson', itens:[
+    {data:'Seg 14/12/2026', servico:'MCH no TU 139', local:'TU 139 (km 139+110), Linha 1'},
+    {data:'Ter 15/12/2026', servico:'JAC no TU 113', local:'TU 113 (km 113+917)'},
+    {data:'Ter 15/12/2026', servico:'Substituição de trilho', local:'km 113+973, Linha 1 — entre o TU 113 e o TU 121'},
+    {data:'Ter 15/12/2026', servico:'MP no TU 149', local:'TU 149 (km 149+708)'},
+    {data:'Qua 16/12/2026', servico:'Fixação', local:'km 82+905, Linha 2 — entre o início do trecho (km 81+970) e o TU 085'},
+    {data:'Qua 16/12/2026', servico:'JAC do AMV 03 do TU 085', local:'TU 085 (km 85+970), AMV 03, Linha 2'},
+    {data:'Qua 16/12/2026', servico:'JIC', local:'km 142+783 e km 146+040, Linha 2 — entre o TU 139 e o TU 149'},
+    {data:'Qua 16/12/2026', servico:'MP de tesoura', local:'km 144/145 — entre o TU 139 e o TU 149'},
+    {data:'Qui 17/12/2026', servico:'MP no TU 085', local:'TU 085 (km 85+970)'},
+    {data:'Qui 17/12/2026', servico:'JIC 18/26 no TU 157', local:'TU 157 (km 157+303), Linha 1'},
+    {data:'Sex 18/12/2026', servico:'RPM', local:''},
+    {data:'Sáb 19/12/2026', servico:'Fixações', local:'km 163+525, km 164+470, km 155+370 e km 155+690, Linha 1'},
+    {data:'Dom 20/12/2026', servico:'Sobreaviso', local:''}
+  ]},
+  {grupo:'Semana S+2 — 21 a 23/12/2026 · quadro do Emerson', itens:[
+    {data:'Seg 21/12/2026', servico:'Preparação', local:'km 106+200, Linha 1 — entre o TU 105 e o TU 113'},
+    {data:'Seg 21/12/2026', servico:'Troca de trilho', local:'km 114, Linha 2, lado direito — entre o TU 113 e o TU 121'},
+    {data:'Ter 22/12/2026', servico:'Fixações', local:'km 148+163 e km 148+499, Linha 1 — entre o TU 139 e o TU 149'},
+    {data:'Ter 22/12/2026', servico:'Troca de trilho', local:'km 163+400, Linha 2, lado direito — entre o TU 157 e o fim do trecho (km 165+364)'},
+    {data:'Qua 23/12/2026', servico:'Fixação', local:'km 82, Linha 1 — entre o início do trecho (km 81+970) e o TU 085'},
+    {data:'Qua 23/12/2026', servico:'Junta metálica', local:'km 86, Linha 2 — entre o TU 085 e o TU 094'}
+  ]}
+];
+function renderProgramacoes(){
+  const el = document.getElementById('lista-programacoes');
+  const seloStatus = {programado:['prog','PROGRAMADO'], feito:['feito','FEITO'], perda:['perda','PERDA']};
+  let h = '';
+  for(const g of PROGRAMACOES){
+    h += '<h3 style="margin:18px 0 8px">'+g.grupo+'</h3>';
+    for(const it of g.itens){
+      const st = (it.status && seloStatus[it.status]) ? '<span class="selo-exec '+seloStatus[it.status][0]+'">'+seloStatus[it.status][1]+'</span>' : '';
+      h += '<div class="hist man">'
+        + '<div class="hdata">'+it.data+(it.hora?' · '+it.hora:'')+(it.faixa?'<span class="selo-prog">FAIXA '+it.faixa+'</span>':'')+st+'</div>'
+        + '<div class="htit">'+it.servico+'</div>'
+        + (it.local?'<div class="hlocal">'+it.local+'</div>':'')
+        + ((it.equipe||it.duracao)?'<div class="hdet">'+[it.equipe?('Equipe: '+it.equipe):'', it.duracao?('duração '+it.duracao):''].filter(Boolean).join(' · ')+'</div>':'')
+        + (it.exec?'<div class="hdet">'+it.exec+'</div>':'')
+        + '</div>';
+    }
+  }
+  el.innerHTML = h;
+}
+
 function semOM(a){
   const r = {n:0, prazo:0, tol:0, backlog:0, outro:0};
   if(a && a.items){
@@ -378,9 +456,11 @@ function aba(nome){
   document.getElementById('aba-painel').style.display = nome==='painel' ? '' : 'none';
   document.getElementById('aba-resumo').style.display = nome==='resumo' ? '' : 'none';
   document.getElementById('aba-historico').style.display = nome==='historico' ? '' : 'none';
+  document.getElementById('aba-programacoes').style.display = nome==='programacoes' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
   document.getElementById('tab-historico').classList.toggle('ativa', nome==='historico');
+  document.getElementById('tab-programacoes').classList.toggle('ativa', nome==='programacoes');
 }
 
 function montaEsquema(){
@@ -489,6 +569,7 @@ function showSeg170(){
 montaEsquema();
 iniciaAlarme();
 renderHistorico();
+renderProgramacoes();
 </script>
 </body>
 </html>
