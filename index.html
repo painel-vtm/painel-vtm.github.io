@@ -98,6 +98,23 @@
   .selo-exec.prog{background:#334155;color:#e2e8f0}
   .selo-exec.feito{background:#14532d;color:#bbf7d0}
   .selo-exec.perda{background:#7f1d1d;color:#fecaca}
+  /* programações — calendário semanal */
+  .cal-tit{margin:18px 0 2px;font-size:16px}
+  .cal-fonte{color:#94a3b8;font-size:13px;margin:0 0 10px}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:20px}
+  .cal-dia{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;min-height:76px}
+  .cal-dia.hoje{border-color:#38bdf8;background:#0c2a44;box-shadow:0 0 0 1px #38bdf8 inset}
+  .cal-dh{display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;font-size:13px;border-bottom:1px solid #1e293b;padding-bottom:5px;margin-bottom:2px}
+  .cal-dia.hoje .cal-dh{color:#7dd3fc}
+  .cal-hoje{background:#0284c7;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;white-space:nowrap}
+  .cal-item{padding:7px 0;border-top:1px dashed #1e293b}
+  .cal-dh + .cal-item{border-top:none}
+  .cal-hora{font-weight:800;font-size:13px}
+  .cal-hora.sem{color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .cal-serv{font-weight:700;font-size:13px;line-height:1.35;margin:2px 0}
+  .cal-local{color:#94a3b8;font-size:12px;line-height:1.4}
+  .cal-det{font-size:12px;line-height:1.45;margin-top:3px}
+  @media(max-width:700px){.cal{grid-template-columns:1fr}.cal-dia{min-height:0}}
 </style>
 </head>
 <body>
@@ -350,11 +367,15 @@ function renderHistorico(){
 
 // ===== PROGRAMAÇÕES — quadros de programação do grupo Informação PCM =====
 // Atualizar a cada leitura dos grupos: trocar só os dados desta lista.
-// ORDEM (regra do André, 11/12/2026): os itens seguem o sentido do trecho, do
-// início ao fim (km crescente, TU 085 → TU 157) — o mesmo sentido de leitura do
-// Resumo e do esquemático. NÃO ordenar por horário. Dentro de cada dia, manter
-// o agrupamento por faixa/equipe, apresentando as faixas/itens nessa ordem de
-// posição no trecho.
+// APRESENTAÇÃO (regra do André, 11/12/2026): a aba mostra os quadros como
+// CALENDÁRIO SEMANAL — semanas de Seg a Dom em 7 colunas (em tela estreita os
+// dias empilham, um por bloco). Dentro de cada dia: itens COM horário primeiro,
+// em ordem de início; itens SEM horário depois, marcados "sem horário",
+// mantendo entre eles a ordem do trecho (km crescente, TU 085 → TU 157).
+// Por isso, NESTA LISTA, os itens de um mesmo dia continuam agrupados por
+// faixa/equipe na ordem de posição no trecho — é essa ordem que vale para os
+// itens sem horário. O dia de referência (hoje) fica destacado no calendário
+// (HOJE_PROG, na renderização).
 // Campos de cada grupo: grupo (rótulo do bloco) e itens[]. Campos de cada item:
 // data, hora (quando houver), faixa (quando houver), equipe (responsável),
 // servico, local (TU/segmento por extenso, km, linha) e duracao (quando houver).
@@ -391,22 +412,92 @@ const PROGRAMACOES = [
     {data:'Qua 23/12/2026', servico:'Junta metálica', local:'km 86, Linha 2 — entre o TU 085 e o TU 094'}
   ]}
 ];
+// Dia de referência do painel (hoje): a coluna dele fica destacada no
+// calendário. Atualizar junto com os quadros a cada leitura dos grupos.
+const HOJE_PROG = '2026-12-11';
+function progChave(txt){
+  const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(txt || '');
+  return m ? (m[3] + '-' + m[2] + '-' + m[1]) : null;
+}
+function progData(chave){
+  const p = chave.split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+function progChaveDe(d){
+  function z(n){ return String(n).padStart(2, '0'); }
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+}
+function progSegunda(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // volta até a segunda-feira
+  return x;
+}
 function renderProgramacoes(){
   const el = document.getElementById('lista-programacoes');
   const seloStatus = {programado:['prog','PROGRAMADO'], feito:['feito','FEITO'], perda:['perda','PERDA']};
-  let h = '';
+  const DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  function z2(n){ return String(n).padStart(2, '0'); }
+  // itens por dia + fonte (quadro) de cada semana
+  const porDia = {}, fonteSemana = {};
+  let maxChave = HOJE_PROG;
   for(const g of PROGRAMACOES){
-    h += '<h3 style="margin:18px 0 8px">'+g.grupo+'</h3>';
+    const partes = (g.grupo || '').split('·');
+    const fonte = partes.length > 1 ? partes[partes.length - 1].trim() : '';
     for(const it of g.itens){
-      const st = (it.status && seloStatus[it.status]) ? '<span class="selo-exec '+seloStatus[it.status][0]+'">'+seloStatus[it.status][1]+'</span>' : '';
-      h += '<div class="hist man">'
-        + '<div class="hdata">'+it.data+(it.hora?' · '+it.hora:'')+(it.faixa?'<span class="selo-prog">FAIXA '+it.faixa+'</span>':'')+st+'</div>'
-        + '<div class="htit">'+it.servico+'</div>'
-        + (it.local?'<div class="hlocal">'+it.local+'</div>':'')
-        + ((it.equipe||it.duracao)?'<div class="hdet">'+[it.equipe?('Equipe: '+it.equipe):'', it.duracao?('duração '+it.duracao):''].filter(Boolean).join(' · ')+'</div>':'')
-        + (it.exec?'<div class="hdet">'+it.exec+'</div>':'')
-        + '</div>';
+      const chave = progChave(it.data);
+      if(!chave) continue;
+      (porDia[chave] = porDia[chave] || []).push(it);
+      if(chave > maxChave) maxChave = chave;
+      const seg = progChaveDe(progSegunda(progData(chave)));
+      if(fonte && !fonteSemana[seg]) fonteSemana[seg] = fonte;
     }
+  }
+  // semanas de Seg a Dom: da semana de HOJE_PROG até a semana do último item
+  const ini = progSegunda(progData(HOJE_PROG));
+  const fim = progSegunda(progData(maxChave));
+  let h = '', idx = 0;
+  for(let s = new Date(ini); s <= fim; s.setDate(s.getDate() + 7), idx++){
+    const dom = new Date(s); dom.setDate(dom.getDate() + 6);
+    const nome = idx === 0 ? 'Semana atual' : ('Semana S+' + idx);
+    const faixa = (s.getMonth() === dom.getMonth())
+      ? (s.getDate() + ' a ' + dom.getDate() + '/' + z2(dom.getMonth() + 1) + '/' + dom.getFullYear())
+      : (s.getDate() + '/' + z2(s.getMonth() + 1) + ' a ' + dom.getDate() + '/' + z2(dom.getMonth() + 1) + '/' + dom.getFullYear());
+    h += '<h3 class="cal-tit">' + nome + ' — ' + faixa + '</h3>';
+    const fonte = fonteSemana[progChaveDe(s)];
+    if(fonte) h += '<p class="cal-fonte">' + fonte.charAt(0).toUpperCase() + fonte.slice(1) + '</p>';
+    h += '<div class="cal">';
+    for(let d = 0; d < 7; d++){
+      const dia = new Date(s); dia.setDate(dia.getDate() + d);
+      const chave = progChaveDe(dia);
+      const hoje = chave === HOJE_PROG;
+      h += '<div class="cal-dia' + (hoje ? ' hoje' : '') + '">'
+        + '<div class="cal-dh"><span>' + DOW[dia.getDay()] + ' · ' + z2(dia.getDate()) + '/' + z2(dia.getMonth() + 1) + '</span>'
+        + (hoje ? '<span class="cal-hoje">HOJE</span>' : '') + '</div>';
+      // dentro do dia: com horário primeiro (ordem de início); sem horário
+      // depois, na ordem em que estão na lista (ordem do trecho)
+      const itens = (porDia[chave] || []).map(function(it, i){ return {it: it, i: i}; }).sort(function(a, b){
+        if(a.it.hora && b.it.hora) return a.it.hora < b.it.hora ? -1 : (a.it.hora > b.it.hora ? 1 : a.i - b.i);
+        if(a.it.hora) return -1;
+        if(b.it.hora) return 1;
+        return a.i - b.i;
+      });
+      for(const o of itens){
+        const it = o.it;
+        const st = (it.status && seloStatus[it.status]) ? '<span class="selo-exec ' + seloStatus[it.status][0] + '">' + seloStatus[it.status][1] + '</span>' : '';
+        const fx = it.faixa ? '<span class="selo-prog">FAIXA ' + it.faixa + '</span>' : '';
+        h += '<div class="cal-item">'
+          + (it.hora
+              ? '<div class="cal-hora">' + it.hora + fx + st + '</div>'
+              : '<div class="cal-hora sem">sem horário' + fx + st + '</div>')
+          + '<div class="cal-serv">' + it.servico + '</div>'
+          + (it.local ? '<div class="cal-local">' + it.local + '</div>' : '')
+          + ((it.equipe || it.duracao) ? '<div class="cal-det">' + [it.equipe ? ('Equipe: ' + it.equipe) : '', it.duracao ? ('duração ' + it.duracao) : ''].filter(Boolean).join(' · ') + '</div>' : '')
+          + (it.exec ? '<div class="cal-det">' + it.exec + '</div>' : '')
+          + '</div>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
   }
   el.innerHTML = h;
 }
