@@ -129,6 +129,7 @@
     <button class="tab" id="tab-resumo" onclick="aba('resumo')">Resumo completo</button>
     <button class="tab" id="tab-historico" onclick="aba('historico')">Histórico</button>
     <button class="tab" id="tab-programacoes" onclick="aba('programacoes')">Programações</button>
+    <button class="tab" id="tab-trocas" onclick="aba('trocas')">Trocas de Trilho</button>
   </div>
 
   <div id="aba-painel">
@@ -248,6 +249,16 @@
       <div id="lista-programacoes"></div>
     </section>
   </div>
+
+  <div id="aba-trocas" style="display:none">
+    <section>
+      <h2>Trocas de Trilho — histórico da Superestrutura</h2>
+      <p class="muted">Toda troca de trilho executada no trecho, programada ou não programada, com as soldas quando o relatório traz. Serve para datar a última troca num local quando surge um defeito (ex.: UHR) e avaliar a durabilidade do serviço. Campo em branco = o relatório não trouxe aquele dado.</p>
+      <div id="totais-trocas"></div>
+      <input class="busca" id="busca-trocas" type="search" placeholder="Buscar nas trocas (km, linha, equipe)..." oninput="renderTrocas()">
+      <div id="lista-trocas"></div>
+    </section>
+  </div>
 </main>
 <footer>
   <p><b>Como a carga é calculada (regra de 10/12/2026):</b> a carga mede <b>tudo que está aberto e não tratado</b> no local — quanto maior a demanda, pior o local. Carga% = 100 × (peso das demandas abertas ÷ total de itens da área), contando <b>todos os itens da carteira, inclusive os de sinalização (SEM OM)</b>. Cada demanda aberta pesa conforme o prazo: <b>em prazo = 0,5</b>, <b>aguardando tolerância = 1</b>, <b>backlog = 2</b> (itens “fora de prazo” entram como backlog). Os itens encerrados (tratados) entram no total e fazem a carga cair. <b>Defeito ativo</b> (ultrassom, carro controle, Sensitiva) soma <b>+20 pontos</b> de carga na linha do segmento onde ele está (+10 em cada linha quando a linha do defeito não é conhecida). <b>Exceção (regra de 11/12/2026):</b> defeito de <b>carro controle ainda sem OM</b> fica listado no painel com o selo <b>“aguardando OM”</b>, mas <b>não soma na carga</b> enquanto não tiver OM — sem OM não dá pra julgar o impacto; a partir da OM, entra no cálculo normalmente. Saúde% = 100% − Carga%. Os números vêm da carteira <b>“1. MAPA_PROG - Eletro e Amv Super - VTM 04.xlsx” de 11/12/2026</b> (a mais recente, enviada pelo André).</p>
@@ -352,6 +363,29 @@ const HISTORICO = [
   {data:'08/12/2026', tipo:'manutencao', titulo:'Preventiva no TU 094, AMV 01/02 e 03/04', local:'TU 094 (km 94+282), Linha 1 e Linha 2', detalhe:'16 de 16 ordens executadas — perda zero.'},
   {data:'06/12/2026', tipo:'defeito', titulo:'Defeito de ultrassom no km 86+989 — resolvido', local:'km 86+989, lado direito, Linha 2 — entre o TU 085 e o TU 094', detalhe:'detectado em 05/12/2026, com o local restrito a 10 km/h; resolvido na madrugada de 05→06/12 com a troca de 10 metros de trilho; restrição retirada.'}
 ];
+const TROCAS = [
+ {d:'06/12/2026', km:'86+989', tr:'L2-LD', m:10, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom detectado em 05/12'},
+ {d:'09/12/2026', km:'125+930', tr:'L2', m:180, tp:'', st:'Executada', s:'4 soldas', mo:'Substituição de junta isolante'},
+ {d:'10/12/2026', km:'130+090 a 130+122', tr:'TU 130, AMV 2', m:13, tp:'', st:'Executada', s:'4 soldas (km 130+090, 130+102, 130+121, 130+122)', mo:'Substituição da meia chave da AMV 2 do TU 130', eq:'Ítalo', om:'OM 202605468033'},
+ {d:'11/12/2026', km:'92+842', tr:'L2-LD', m:17, tp:'Não programada', st:'Executada', mo:'Trilho quebrado', om:'OM 202606505148'},
+ {d:'13/12/2026', km:'122+480 a 122+492', tr:'L2-LE', m:12, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 122+484 (solda aluminotérmica)', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1585'},
+ {d:'13/12/2026', km:'133+775 a 133+785', tr:'L2-LE', m:10, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 133+779', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1595'},
+ {d:'21/12/2026', km:'114', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+1)'},
+ {d:'22/12/2026', km:'163+400', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+2)'}
+];
+function renderTrocas(){
+  const q = (document.getElementById('busca-trocas').value || '').toLowerCase();
+  const ex = TROCAS.filter(function(t){ return t.st==='Executada'; });
+  const tot = ex.reduce(function(a,t){ return a + (t.m||0); }, 0);
+  document.getElementById('totais-trocas').innerHTML =
+    '<p style="font-size:17px;margin:6px 0 2px">Total de trilho trocado: <b style="color:#38bdf8">' + tot + ' m</b> em ' + ex.length + ' trocas executadas</p>';
+  const itens = TROCAS.filter(function(t){ return JSON.stringify(t).toLowerCase().indexOf(q) >= 0; });
+  let h = '<div class="tabwrap"><table><tr><th>Data</th><th>Local (km)</th><th>Linha / Trilho</th><th>Metros</th><th>Tipo</th><th>Status</th><th>Soldas</th><th>Motivo</th><th>Equipe</th><th>OM / LDL</th></tr>';
+  itens.forEach(function(t){
+    h += '<tr><td>' + t.d + '</td><td>' + t.km + '</td><td>' + t.tr + '</td><td>' + (t.m ? t.m + ' m' : '—') + '</td><td>' + (t.tp || '—') + '</td><td>' + t.st + '</td><td>' + (t.s || '—') + '</td><td>' + t.mo + '</td><td>' + (t.eq || '—') + '</td><td>' + (t.om || '—') + '</td></tr>';
+  });
+  document.getElementById('lista-trocas').innerHTML = h + '</table></div>';
+}
 function renderHistorico(){
   const inp = document.getElementById('busca-hist');
   const q = ((inp && inp.value) || '').toLowerCase();
@@ -567,10 +601,12 @@ function aba(nome){
   document.getElementById('aba-resumo').style.display = nome==='resumo' ? '' : 'none';
   document.getElementById('aba-historico').style.display = nome==='historico' ? '' : 'none';
   document.getElementById('aba-programacoes').style.display = nome==='programacoes' ? '' : 'none';
+  document.getElementById('aba-trocas').style.display = nome==='trocas' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
   document.getElementById('tab-historico').classList.toggle('ativa', nome==='historico');
   document.getElementById('tab-programacoes').classList.toggle('ativa', nome==='programacoes');
+  document.getElementById('tab-trocas').classList.toggle('ativa', nome==='trocas');
 }
 
 function montaEsquema(){
@@ -679,6 +715,7 @@ function showSeg170(){
 montaEsquema();
 iniciaAlarme();
 renderHistorico();
+renderTrocas();
 renderProgramacoes();
 </script>
 </body>
