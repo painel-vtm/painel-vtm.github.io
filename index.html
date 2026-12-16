@@ -371,6 +371,7 @@ const TROCAS = [
  {d:'11/12/2026', km:'92+842', tr:'L2-LD', m:17, tp:'Não programada', st:'Executada', mo:'Trilho quebrado', om:'OM 202606505148'},
  {d:'13/12/2026', km:'122+480 a 122+492', tr:'L2-LE', m:12, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 122+484 (solda aluminotérmica)', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1585'},
  {d:'13/12/2026', km:'133+775 a 133+785', tr:'L2-LE', m:10, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 133+779', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1595'},
+ {d:'16/12/2026', km:'85+620 a 85+797', tr:'L2', m:21, tp:'Programada', st:'Executada', s:'6 soldas (km 85+697, 85+707, 85+721, 85+796, 85+720, 85+732)', mo:'Substituição do jacaré (JPM) da AMV 03 do TU 085 + 2 trilhos', eq:'Ítalo', om:'OM 202605466738 / LCL 1765'},
  {d:'21/12/2026', km:'114', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+1)'},
  {d:'22/12/2026', km:'163+400', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+2)'}
 ];
@@ -443,16 +444,29 @@ const PROGRAMACOES = [
     {data:'14/12/2026', hora:'13:00', faixa:'147734/147735', equipe:'Ítalo (Linha)', servico:'Trem de brita — descarga de HNT — CANCELADA (trem fora da região)', local:'km 122+943 a 125+708 e km 126 a 128, Linha 2 — entre o TU 121 e o TU 130', duracao:'1h', status:'programado'},
     {data:'14/12/2026', hora:'17:00', faixa:'148030', equipe:'Talles (US)', servico:'Ultrassom — retirar backlog de inspeção de trilho', local:'km 94+490 a 139+353 — do TU 094 ao TU 139', duracao:'2h30', status:'programado'}
   ]},
+  {grupo:'Terça — 15/12/2026 · quadro D+1 (Judson)', itens:[
+    {data:'15/12/2026', hora:'06:20', faixa:'147403', equipe:'Everton (Linha)', servico:'Substituição de trilho', local:'km 113+973, Linha 1 — entre o TU 113 e o TU 121', duracao:'1h25', status:'programado'},
+    {data:'15/12/2026', hora:'08:00', faixa:'147405', equipe:'Jardeilson (AMV)', servico:'MP do TE 146 + MP de JIC no km 146', local:'TE 146, Linha 2 · JIC no km 146, Linha 1 — entre o TU 139 e o TU 149', status:'feito', exec:'executada (relatório do Jardeilson, 15/12 21:00): TE 146 — meias-chaves, esmerilhamento, lubrificação e reposição de fixações; JIC km 146 — nivelamento e socaria manual; ordens de AMV 4 de 4 e de JIC 2 de 2'},
+    {data:'15/12/2026', hora:'08:00', faixa:'147405', equipe:'Jardeilson (AMV)', servico:'Lubrificação dos TEs 144/145/146 + retirada de juntas metálicas', local:'km 147+820, 147+990 e 147+992, Linha 2 — entre o TU 139 e o TU 149', status:'programado'},
+    {data:'15/12/2026', hora:'13:00', faixa:'147408', equipe:'Jardeilson (AMV)', servico:'Preventiva do TU 149, AMV 01 e 02 + MP de JIC no km 146', local:'TU 149 (km 149+708), Linha 1', status:'feito', exec:'preventiva executada 13:30–16:30, 8 de 8 ordens; atraso de 30 min no início (passagem do MCM vazio) e de 20 min no fim (instalação da trava)'}
+  ]},
+  {grupo:'15/12/2026 · quadro semanal (Liderança TEC)', itens:[
+    {data:'15/12/2026', hora:'07:00', equipe:'Ronald (AMV)', servico:'MP no TU 149, AMV 03 e 04', local:'TU 149 (km 149+708), Linha 2', status:'programado'},
+    {data:'15/12/2026', hora:'14:00', equipe:'Ronald (AMV)', servico:'Fixações', local:'km 155+370 e km 155+690, Linha 1 — entre o TU 149 e o TU 157', status:'programado'}
+  ]},
+  {grupo:'Quarta — 16/12/2026 · quadro D+1 (Judson)', itens:[
+    {data:'16/12/2026', hora:'05:45', faixa:'147404', equipe:'Ítalo (Linha)', servico:'Substituição do jacaré da AMV 03 do TU 085', local:'TU 085 (km 85+970), AMV 03, Linha 2 · trilhos no km 85+620 a 85+797', duracao:'1h15', status:'feito', exec:'executada 07:20–13:20, jacaré + 2 trilhos (21 m, 6 soldas); OM 202605466738 encerrada'},
+    {data:'16/12/2026', hora:'05:45', faixa:'147404', equipe:'Ítalo (Linha)', servico:'Fixação', local:'km 82+905, Linha 2 — entre o início do trecho (km 81+970) e o TU 085', status:'programado'},
+    {data:'16/12/2026', hora:'07:00', faixa:'147691', equipe:'Robson/Ronald (GANG 1)', servico:'Preparação e substituição de 2 TLS', local:'km 147+820 a 148+540, Linha 2, lado esquerdo — entre o TU 139 e o TU 149', duracao:'1h', status:'programado'},
+    {data:'16/12/2026', hora:'07:00', faixa:'147691', equipe:'Robson/Ronald (GANG 1)', servico:'MP no TU 149, AMV 03 e 04 + MP de JIC', local:'TU 149 (km 149+708), Linha 2 · JIC nos km 142+783 e 146+040, Linha 2 — entre o TU 139 e o TU 149', status:'programado'},
+    {data:'16/12/2026', servico:'MP dos TEs 144/145', local:'TE 144 e TE 145 — entre o TU 139 e o TU 149', status:'programado'}
+  ]},
+  {grupo:'Quinta — 17/12/2026 · quadro D+1 (Judson)', itens:[
+    {data:'17/12/2026', hora:'06:00', faixa:'147892', servico:'Preparação e substituição de 3 TLS', local:'km 88+023 a 89+105, Linha 2, lado esquerdo — entre o TU 085 e o TU 094', duracao:'2h', status:'programado'},
+    {data:'17/12/2026', hora:'06:20', faixa:'147406', servico:'Substituição de JIC no TU 157', local:'TU 157 (km 157+303), Linha 1', status:'programado'},
+    {data:'17/12/2026', hora:'08:00', faixa:'147407', servico:'Preventiva do TU 085, AMV 03 e 04', local:'TU 085 (km 85+970)', status:'programado'}
+  ]},
   {grupo:'Semana S+1 — 14 a 20/12/2026 · quadro do Judson', itens:[
-    {data:'Ter 15/12/2026', servico:'Substituição de trilho + descarga de JAC no TU 113', local:'km 113+973, Linha 1 — entre o TU 113 e o TU 121 · JAC do TU 113 (km 113+917), AMV 2'},
-    {data:'Ter 15/12/2026', servico:'MP de TE + JIC', local:'TE 146 e km 142 e 146 — entre o TU 139 e o TU 149'},
-    {data:'Ter 15/12/2026', servico:'MP no TU 149, AMV 01 e 02', local:'TU 149 (km 149+708), Linha 1'},
-    {data:'Qua 16/12/2026', servico:'Fixação', local:'km 82+905, Linha 2 — entre o início do trecho (km 81+970) e o TU 085'},
-    {data:'Qua 16/12/2026', servico:'JAC do AMV 03 do TU 085', local:'TU 085 (km 85+970), AMV 03, Linha 2'},
-    {data:'Qua 16/12/2026', servico:'JIC', local:'km 142+783 e km 146+040, Linha 2 — entre o TU 139 e o TU 149'},
-    {data:'Qua 16/12/2026', servico:'MP no TU 149, AMV 03 e 04', local:'TU 149 (km 149+708), Linha 2 — em conjunto com a GANG'},
-    {data:'Qui 17/12/2026', servico:'JIC 18/26 no TU 157 + fixações', local:'TU 157 (km 157+303), Linha 1 · fixações nos km 155+370 e 155+690, Linha 1 — entre o TU 149 e o TU 157'},
-    {data:'Qui 17/12/2026', servico:'MP no TU 085, AMV 03 e 04', local:'TU 085 (km 85+970), Linha 2 — na faixa da GANG'},
     {data:'Sex 18/12/2026', servico:'RPM', local:''},
     {data:'Sáb 19/12/2026', servico:'Fixações', local:'km 163+525 e km 164+470, Linha 1 — entre o TU 157 e o fim do trecho (km 165+364)'},
     {data:'Dom 20/12/2026', servico:'Sobreaviso', local:''}
