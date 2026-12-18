@@ -36,7 +36,8 @@
   .tab{flex:0 0 auto;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
   .tab.ativa{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
   /* esquemático */
-  .esquema{display:flex;flex-wrap:nowrap;align-items:center;padding:14px 2px 6px;gap:14px 6px;overflow-x:auto}
+  .esquema{display:flex;flex-direction:column;padding:14px 2px 6px;gap:14px}
+  .esqfileira{display:flex;align-items:center;gap:6px}
   .segbloco{flex:132 1 0;min-width:84px;display:flex;flex-direction:column;gap:5px}
   .segbar{display:block;width:100%;text-align:left;background:#0f172a;border:1px solid #334155;border-left:6px solid #475569;border-radius:6px;color:#e2e8f0;padding:6px 8px;font-size:12.5px;cursor:pointer;line-height:1.35}
   .segbar b{font-size:13px}
@@ -697,7 +698,7 @@ document.addEventListener('fullscreenchange', atualizaFsBtn);
 
 function montaEsquema(){
   const el = document.getElementById('esquema');
-  let h = '';
+  let h = '<div class="esqfileira">';
   for(let i=0;i<10;i++){
     const s = DATA.segs[i];
     const p2 = cargaSeg(i,'L2'), p1 = cargaSeg(i,'L1');
@@ -713,8 +714,9 @@ function montaEsquema(){
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
       h += '<div class="tubloco">'+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+corCarga(p)+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span></div>';
     }
+    if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
-  h += '<div class="fim">Fim<br>165+364</div>';
+  h += '<div class="fim">Fim<br>165+364</div></div>';
   el.innerHTML = h;
 }
 
