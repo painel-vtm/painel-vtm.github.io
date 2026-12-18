@@ -166,6 +166,7 @@
         <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b>; o número da barra é a <b>saúde daquela linha</b> no segmento</span>
         <span>o <b>anel (rosca)</b> do TU mostra a <b>saúde</b> dele: o arco preenche na cor do estado (verde, amarelo ou vermelho) até a saúde%; o <b>branco é o restante</b> do anel; o número no centro é a saúde do TU</span>
         <span>as linhazinhas <b>tracejadas</b> com nomes (1D1T, 2D2T, W01T...) são os <b>circuitos de via (CDV)</b> desenhados sobre a própria barra de cada linha, com a largura proporcional ao comprimento do circuito</span>
+        <span>a consolidação também é <b>por circuito</b>: nome do circuito em <b style="color:#facc15">amarelo</b> = atenção naquele circuito; em <b style="color:#ef4444">vermelho</b> = vencida ou defeito vencido nele; <b>cinza</b> = circuito em dia</span>
         <span><span class="pontopisca evento" style="margin-right:5px"></span>bolinha vermelha piscando = evento vigente (no segmento ou no TU); defeito comum não pisca — aparece no detalhe ao tocar no TU/segmento</span>
       </div>
       <p class="muted" style="margin-bottom:4px">Trecho todo nesta carteira: <b style="color:#e2e8f0">370 ordens abertas localizadas</b> · <b style="color:#e2e8f0">47 vencidas</b> · 2.230 itens localizados (só os centros de trabalho CINVM1 e CCUVM1; a planilha tem 2.869 itens, dos quais 575 são do centro ECEE37, de outra área; 64 ordens dos centros dele estão sem km ou fora do trecho e não entram nos blocos).</p>
@@ -719,13 +720,43 @@ function circuitosDe(linha, ini, fim){
   return CDV[linha].filter(function(c){ return c[1] < fim && c[2] > ini; })
     .map(function(c){ return {n:c[0], a:Math.max(c[1],ini), b:Math.min(c[2],fim)}; });
 }
-function tiraCDV(linha, ini, fim, naBarra){
+function kmRange(txt){
+  if(!txt) return null;
+  const ms = Array.from(txt.matchAll(/(\d+)\+(\d{3})/g)).map(function(m){ return parseInt(m[1])*1000 + parseInt(m[2]); });
+  if(!ms.length) return null;
+  return [Math.min.apply(null, ms), Math.max.apply(null, ms)];
+}
+// Consolidação POR CIRCUITO (André, 18/12/2026): o estado de cada circuito vem só
+// das ordens daquela linha cujo km cai dentro do circuito, mais os defeitos com km
+// nele. Sinal SUTIL: circuito em dia fica cinza; com atenção ganha a cor do estado.
+function estadoCircuito(a, b, items, defs){
+  let e = 'verde', n = 0;
+  for(const it of (items || [])){
+    const r = kmRange(it.km);
+    if(!r || r[1] < a || r[0] > b) continue;
+    n++;
+    if(it.b === 'backlog') e = 'vermelho';
+    else if(it.b === 'tol' && e === 'verde') e = 'amarelo';
+  }
+  for(const d of (defs || [])){
+    const r = kmRange(d.titulo);
+    if(r && r[0] >= a && r[0] <= b) e = piorEstado(e, efeitoDefeito(d));
+  }
+  return {e: e, n: n};
+}
+function tiraCDV(linha, ini, fim, naBarra, ctx){
   const lista = circuitosDe(linha, ini, fim);
   if(!lista.length) return '';
   const tg = naBarra ? 'span' : 'div';
   let h = '<'+tg+' class="cdvs'+(naBarra?' inbar':'')+'">';
   for(const c of lista){
-    h += '<'+tg+' class="cdvseg" style="flex:'+(c.b-c.a)+' 1 0" title="Circuito '+c.n+' · km '+fmtKmN(c.a)+' a '+fmtKmN(c.b)+'">'+c.n+'</'+tg+'>';
+    let st = 'flex:'+(c.b-c.a)+' 1 0', tit = 'Circuito '+c.n+' · km '+fmtKmN(c.a)+' a '+fmtKmN(c.b);
+    if(ctx){
+      const ec = estadoCircuito(c.a, c.b, ctx.items, ctx.defs);
+      if(ec.n) tit += ' · '+ec.n+' aberta(s) neste circuito';
+      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
+    }
+    h += '<'+tg+' class="cdvseg" style="'+st+'" title="'+tit+'">'+c.n+'</'+tg+'>';
   }
   return h + '</'+tg+'>';
 }
@@ -766,14 +797,14 @@ function montaEsquema(){
     const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
     const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += '<div class="segbloco">'
-      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+COR_ESTADO[e2]+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small><b style="color:'+COR_ESTADO[e2]+'">'+fmt(p2)+'</b>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true)+'</button>'
+      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+COR_ESTADO[e2]+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small><b style="color:'+COR_ESTADO[e2]+'">'+fmt(p2)+'</b>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+'</button>'
       + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
-      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+COR_ESTADO[e1]+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small><b style="color:'+COR_ESTADO[e1]+'">'+fmt(p1)+'</b>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true)+'</button>'
+      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+COR_ESTADO[e1]+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small><b style="color:'+COR_ESTADO[e1]+'">'+fmt(p1)+'</b>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+'</button>'
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1])+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+COR_ESTADO[et]+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1])+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+COR_ESTADO[et]+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
