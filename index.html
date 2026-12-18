@@ -83,9 +83,10 @@
   .segmeio{text-align:center;line-height:0;padding:1px 0}
   /* circuitos de via (CDV) nas linhas do esquemático */
   .cdvs{display:flex;width:100%}
-  .cdvseg{border-top:2px dashed #7d8aa0;border-left:1px solid #334155;padding:1px 1px 0;font-size:8.5px;line-height:1.25;color:#94a3b8;text-align:center;overflow:hidden;white-space:nowrap;min-width:0;box-sizing:border-box}
+  .cdvseg{border-top:1px dashed #7d8aa0;border-left:1px solid #334155;padding:0 1px;font-size:7px;line-height:1.15;color:#94a3b8;text-align:center;overflow:hidden;white-space:nowrap;min-width:0;box-sizing:border-box}
   .cdvseg:first-child{border-left:none}
-  .tubloco .cdvs{margin:2px 0}
+  .tubloco .cdvs{margin:1px 0}
+  .cdvs.inbar{margin-top:3px}
   .alerta{background:#451a03;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin:10px 0}
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
   .alerta ul{margin:4px 0 2px}
@@ -164,7 +165,7 @@
         <span><i style="background:#ef4444"></i>vermelho — tem ordem vencida ou defeito com prazo vencido</span>
         <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b>; o número da barra é a <b>saúde daquela linha</b> no segmento</span>
         <span>o <b>anel (rosca)</b> do TU mostra a <b>saúde</b> dele: o arco preenche na cor do estado (verde, amarelo ou vermelho) até a saúde%; o <b>branco é o restante</b> do anel; o número no centro é a saúde do TU</span>
-        <span>as linhazinhas <b>tracejadas</b> com nomes (1D1T, 2D2T, W01T...) são os <b>circuitos de via (CDV)</b> de cada linha, desenhados com a largura proporcional ao comprimento do circuito</span>
+        <span>as linhazinhas <b>tracejadas</b> com nomes (1D1T, 2D2T, W01T...) são os <b>circuitos de via (CDV)</b> desenhados sobre a própria barra de cada linha, com a largura proporcional ao comprimento do circuito</span>
         <span><span class="pontopisca evento" style="margin-right:5px"></span>bolinha vermelha piscando = evento vigente (no segmento ou no TU); defeito comum não pisca — aparece no detalhe ao tocar no TU/segmento</span>
       </div>
       <p class="muted" style="margin-bottom:4px">Trecho todo nesta carteira: <b style="color:#e2e8f0">370 ordens abertas localizadas</b> · <b style="color:#e2e8f0">47 vencidas</b> · 2.230 itens localizados (só os centros de trabalho CINVM1 e CCUVM1; a planilha tem 2.869 itens, dos quais 575 são do centro ECEE37, de outra área; 64 ordens dos centros dele estão sem km ou fora do trecho e não entram nos blocos).</p>
@@ -718,14 +719,15 @@ function circuitosDe(linha, ini, fim){
   return CDV[linha].filter(function(c){ return c[1] < fim && c[2] > ini; })
     .map(function(c){ return {n:c[0], a:Math.max(c[1],ini), b:Math.min(c[2],fim)}; });
 }
-function tiraCDV(linha, ini, fim){
+function tiraCDV(linha, ini, fim, naBarra){
   const lista = circuitosDe(linha, ini, fim);
   if(!lista.length) return '';
-  let h = '<div class="cdvs">';
+  const tg = naBarra ? 'span' : 'div';
+  let h = '<'+tg+' class="cdvs'+(naBarra?' inbar':'')+'">';
   for(const c of lista){
-    h += '<div class="cdvseg" style="flex:'+(c.b-c.a)+' 1 0" title="Circuito '+c.n+' · km '+fmtKmN(c.a)+' a '+fmtKmN(c.b)+'">'+c.n+'</div>';
+    h += '<'+tg+' class="cdvseg" style="flex:'+(c.b-c.a)+' 1 0" title="Circuito '+c.n+' · km '+fmtKmN(c.a)+' a '+fmtKmN(c.b)+'">'+c.n+'</'+tg+'>';
   }
-  return h + '</div>';
+  return h + '</'+tg+'>';
 }
 function listaCDV(linha, ini, fim){
   return circuitosDe(linha, ini, fim).map(function(c){
@@ -764,11 +766,9 @@ function montaEsquema(){
     const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
     const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += '<div class="segbloco">'
-      + tiraCDV('L2', sp[0], sp[1])
-      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+COR_ESTADO[e2]+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2 · saúde</small><b style="color:'+COR_ESTADO[e2]+'">'+fmt(p2)+'</b> <span class="muted">'+s.L2.ab+' abertas</span>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+'</button>'
+      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" style="border-left-color:'+COR_ESTADO[e2]+'" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small><b style="color:'+COR_ESTADO[e2]+'">'+fmt(p2)+'</b>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true)+'</button>'
       + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
-      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+COR_ESTADO[e1]+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1 · saúde</small><b style="color:'+COR_ESTADO[e1]+'">'+fmt(p1)+'</b> <span class="muted">'+s.L1.ab+' abertas</span>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+'</button>'
-      + tiraCDV('L1', sp[0], sp[1])
+      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" style="border-left-color:'+COR_ESTADO[e1]+'" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small><b style="color:'+COR_ESTADO[e1]+'">'+fmt(p1)+'</b>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true)+'</button>'
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
@@ -831,7 +831,7 @@ function showTU(t){
   for(const d of DEFEITOS) if(d.tu===t) viz.push(d);
   for(const si of [j, j+1]) for(const d of defeitosSeg(si)) viz.push({titulo: d.titulo+' — segmento '+DATA.segs[si].nome, detalhe: d.detalhe, evento: d.evento, aguardaOM: d.aguardaOM});
   h += caixaDefeitos(viz, 'Defeito aberto em segmento vizinho a este TU:');
-  h += '<p class="muted">Abertas por linha — Linha 1: '+a.byline.L1.ab+' (vencidas '+a.byline.L1.venc+') · Linha 2: '+a.byline.L2.ab+' (vencidas '+a.byline.L2.venc+') · sem linha definida: '+a.byline.SL.ab+' (vencidas '+a.byline.SL.venc+').</p>';
+  h += '<p class="muted">Saúde por linha — Linha 1: <b>'+fmt(saudeDe(a.byline.L1))+'</b> · Linha 2: <b>'+fmt(saudeDe(a.byline.L2))+'</b>. Abertas por linha — Linha 1: '+a.byline.L1.ab+' (vencidas '+a.byline.L1.venc+') · Linha 2: '+a.byline.L2.ab+' (vencidas '+a.byline.L2.venc+') · sem linha definida: '+a.byline.SL.ab+' (vencidas '+a.byline.SL.venc+').</p>';
   h += '<p class="muted">Circuitos de via do TU — Linha 2: '+listaCDV('L2', TU_SPAN[t][0], TU_SPAN[t][1])+' · Linha 1: '+listaCDV('L1', TU_SPAN[t][0], TU_SPAN[t][1])+'.</p>';
   h += '<h3 style="margin:14px 0 4px">Ordens abertas ('+a.items.length+')</h3>' + tabela(a.items, true);
   document.getElementById('detalhe').innerHTML = h;
