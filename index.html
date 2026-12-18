@@ -6,9 +6,10 @@
 <title>Saúde do Trecho — km 81+970 a 165+364</title>
 <style>
   body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
-  header{padding:20px 24px;background:#1e293b}
-  header h1{margin:0;font-size:22px}
-  header p{margin:6px 0 0;color:#94a3b8}
+  header{padding:10px 16px;background:#1e293b}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;color:#94a3b8;font-size:13px}
+  header .km{font-size:11.5px}
   .badge{display:inline-block;background:#38bdf8;color:#0f172a;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
   main{padding:16px 14px;max-width:none;margin:0}
   section{background:#1e293b;border-radius:12px;padding:16px 18px;margin-bottom:16px}
@@ -121,7 +122,7 @@
 <body>
 <header>
   <h1>Saúde do Trecho — Superestrutura e AMV</h1>
-  <p>km 81+970 ao km 165+364 · 9 TUs · <span class="badge">Carteira de 11/12/2026 · painel montado em 10/12/2026</span></p>
+  <p><span class="km">km 81+970–165+364</span> · 9 TUs</p>
 </header>
 <main>
   <div class="tabs">
@@ -350,6 +351,8 @@ function caixaDefeitos(lista, titulo){
 // Fluxo quando um defeito for resolvido: remover a entrada dele da lista DEFEITOS
 // acima (isso desliga o pisca no esquemático) e acrescentar uma entrada aqui.
 const HISTORICO = [
+  {data:'17/12/2026', tipo:'defeito', titulo:'Evento M100 — avaria em dormente no km 109+800 — encerrado', local:'km 109+800, Linha 1 — entre o TU 105 e o TU 113', detalhe:'evento registrado no grupo EFC em 17/12 às 17:24 (avaria em dormente/AMV 04); liberado às 17:55.'},
+  {data:'17/12/2026', tipo:'defeito', titulo:'Evento M107 — defeito em AMV no km 98+600 — encerrado', local:'km 98+600 — entre o TU 094 e o TU 105', detalhe:'evento registrado no grupo EFC em 17/12 (defeito em AMV); retirada às 10:15.'},
   {data:'13/12/2026', tipo:'defeito', titulo:'Defeito de ultrassom no km 133+779 — resolvido', local:'km 133+779, Linha 2 — entre o TU 130 e o TU 139', detalhe:'detectado em 13/12 (comunicado às 12:55), com restrição de 30 km/h; substituídos 10 m de trilho (km 133+775 a 133+785) das 16:30 às 18:30 (LDL 1595); restrição retirada às 18:36. Equipe: Ítalo, Ronaldo, Gilson e Marionilson.'},
   {data:'13/12/2026', tipo:'defeito', titulo:'Defeito de ultrassom no km 122+484 — resolvido', local:'km 122+484, Linha 2 — entre o TU 121 e o TU 130', detalhe:'detectado em 13/12 às 10:59, em solda aluminotérmica, com restrição de 20 km/h; substituídos 12 m de trilho (km 122+480 a 122+492) das 14:00 às 16:00 (LDL 1585); restrição retirada às 16:08. Equipe: Ítalo, Ronaldo, Gilson e Marionilson.'},
   {data:'11/12/2026', tipo:'manutencao', titulo:'Preventiva no TU 157, AMV 03 e 04', local:'TU 157 (km 157+303)', detalhe:'8 de 8 ordens executadas, das 13:40 às 15:40; perda: o tempo da Linha 2 atrasou 10 min.'},
@@ -372,6 +375,7 @@ const TROCAS = [
  {d:'13/12/2026', km:'122+480 a 122+492', tr:'L2-LE', m:12, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 122+484 (solda aluminotérmica)', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1585'},
  {d:'13/12/2026', km:'133+775 a 133+785', tr:'L2-LE', m:10, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 133+779', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1595'},
  {d:'16/12/2026', km:'85+620 a 85+797', tr:'L2', m:21, tp:'Programada', st:'Executada', s:'6 soldas (km 85+697, 85+707, 85+721, 85+796, 85+720, 85+732)', mo:'Substituição do jacaré (JPM) da AMV 03 do TU 085 + 2 trilhos', eq:'Ítalo', om:'OM 202605466738 / LCL 1765'},
+ {d:'17/12/2026', km:'157+647, 157+653, 157+753, 157+758 e 157+770', tr:'L1', m:110, tp:'Programada', st:'Executada', s:'5 soldas (km 157+647, 157+653, 157+753, 157+758 e 157+770)', mo:'Substituição das JIC 18 e 26 do TU 157', eq:'Ítalo', om:'OM 202604161852 e OM 202602290405 / LDL 2012'},
  {d:'21/12/2026', km:'114', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+1)'},
  {d:'22/12/2026', km:'163+400', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+2)'}
 ];
@@ -458,13 +462,16 @@ const PROGRAMACOES = [
     {data:'16/12/2026', hora:'05:45', faixa:'147404', equipe:'Ítalo (Linha)', servico:'Substituição do jacaré da AMV 03 do TU 085', local:'TU 085 (km 85+970), AMV 03, Linha 2 · trilhos no km 85+620 a 85+797', duracao:'1h15', status:'feito', exec:'executada 07:20–13:20, jacaré + 2 trilhos (21 m, 6 soldas); OM 202605466738 encerrada'},
     {data:'16/12/2026', hora:'05:45', faixa:'147404', equipe:'Ítalo (Linha)', servico:'Fixação', local:'km 82+905, Linha 2 — entre o início do trecho (km 81+970) e o TU 085', status:'programado'},
     {data:'16/12/2026', hora:'07:00', faixa:'147691', equipe:'Robson/Ronald (GANG 1)', servico:'Preparação e substituição de 2 TLS', local:'km 147+820 a 148+540, Linha 2, lado esquerdo — entre o TU 139 e o TU 149', duracao:'1h', status:'programado'},
-    {data:'16/12/2026', hora:'07:00', faixa:'147691', equipe:'Robson/Ronald (GANG 1)', servico:'MP no TU 149, AMV 03 e 04 + MP de JIC', local:'TU 149 (km 149+708), Linha 2 · JIC nos km 142+783 e 146+040, Linha 2 — entre o TU 139 e o TU 149', status:'programado'},
+    {data:'16/12/2026', hora:'07:00', faixa:'147691', equipe:'Robson/Ronald (GANG 1)', servico:'MP no TU 149, AMV 03 e 04 + MP de JIC', local:'TU 149 (km 149+708), Linha 2 · JIC nos km 142+783 e 146+040, Linha 2 — entre o TU 139 e o TU 149', status:'feito', exec:'MP do TU 149, AMV 03 e 04 executada 08:00–14:00, LDL 1909, 8 de 8 ordens (relatório do Freitas, 16/12 21:20)'},
     {data:'16/12/2026', servico:'MP dos TEs 144/145', local:'TE 144 e TE 145 — entre o TU 139 e o TU 149', status:'programado'}
   ]},
   {grupo:'Quinta — 17/12/2026 · quadro D+1 (Judson)', itens:[
     {data:'17/12/2026', hora:'06:00', faixa:'147892', servico:'Preparação e substituição de 3 TLS', local:'km 88+023 a 89+105, Linha 2, lado esquerdo — entre o TU 085 e o TU 094', duracao:'2h', status:'programado'},
-    {data:'17/12/2026', hora:'06:20', faixa:'147406', servico:'Substituição de JIC no TU 157', local:'TU 157 (km 157+303), Linha 1', status:'programado'},
-    {data:'17/12/2026', hora:'08:00', faixa:'147407', servico:'Preventiva do TU 085, AMV 03 e 04', local:'TU 085 (km 85+970)', status:'programado'}
+    {data:'17/12/2026', hora:'06:20', faixa:'147406', servico:'Substituição de JIC no TU 157', local:'TU 157 (km 157+303), Linha 1', status:'feito', exec:'executada 07:00–13:00, LDL 2012; JIC 18 + JIC 26 substituídas, 110 m de trilho e 5 soldas; OMs 202604161852 e 202602290405'},
+    {data:'17/12/2026', hora:'08:00', faixa:'147407', servico:'Preventiva do TU 085, AMV 03 e 04', local:'TU 085 (km 85+970)', status:'feito', exec:'executada 08:00–12:00, LDL 2024, 8 de 8 ordens (relatório do Freitas)'}
+  ]},
+  {grupo:'Sexta — 18/12/2026 · equipe de eventos (Luis Alberto, Liderança TEC)', itens:[
+    {data:'18/12/2026', hora:'07:00', equipe:'Ronaldo Maciel, Rogério da Conceição, Gilson de Sousa e Enilton Roza', servico:'Equipe de eventos', local:'trecho de Vitória do Mearim · apoio técnico: Jardeilson (após as 16h)', duracao:'07h–16h', status:'programado'}
   ]},
   {grupo:'Semana S+1 — 14 a 20/12/2026 · quadro do Judson', itens:[
     {data:'Sex 18/12/2026', servico:'RPM', local:''},
