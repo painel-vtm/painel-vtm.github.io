@@ -45,9 +45,14 @@
   .segbar small{display:block;color:#94a3b8;font-size:10px}
   .tubloco{flex:84 1 0;min-width:68px;text-align:center;position:relative}
   .tudot{position:absolute;top:-3px;right:10px;width:11px;height:11px}
-  .tu{width:66px;height:66px;border-radius:50%;margin:0 auto;padding:0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .tu .dentro{width:52px;height:52px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0}
-  .tu:hover .dentro,.tu.sel .dentro{background:#0f172a;box-shadow:0 0 0 2px #38bdf8}
+  .tu{width:66px;height:66px;border-radius:50%;margin:0 auto;padding:0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;background:transparent}
+  .tu .anel{position:absolute;inset:0;display:block;pointer-events:none}
+  .tu .anel .arc{transition:opacity .6s ease}
+  .tu .anel .arc-hl{transition:opacity .6s ease;opacity:0}
+  .tu .anel .centro{fill:#1e293b;transition:fill .2s ease}
+  .tu:hover .anel .centro,.tu.sel .anel .centro{fill:#0f172a}
+  .tu .dentro{width:52px;height:52px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0}
+  .tu:hover .dentro,.tu.sel .dentro{box-shadow:0 0 0 2px #38bdf8}
   .tubloco b{display:block;margin-top:6px;font-size:14px}
   .tubloco span{font-size:11px;color:#94a3b8}
   .fim{flex:54 1 0;min-width:44px;text-align:center;color:#94a3b8;font-size:12px}
@@ -694,6 +699,42 @@ function anelGrad(a){
   const f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
   return 'conic-gradient(from -90deg, '+COR_ESTADO.verde+' '+f1+'%, '+COR_ESTADO.amarelo+' '+f1+'%, '+COR_ESTADO.amarelo+' '+s+'%, '+COR_ESTADO.vermelho+' '+s+'%)';
 }
+// Anel do TU como SVG de 3 arcos, com EXATAMENTE as mesmas fronteiras de
+// anelGrad/fatiasDe (verde 0→f1, amarelo f1→saúde, vermelho saúde→100):
+// banda de 7px (r 29,5) sobre o centro escuro (disco r 26, #1e293b) — o mesmo
+// visual do conic-gradient — MAIS um arco de DESTAQUE (.arc-hl, banda de 12px,
+// r 27) desenhado por cima da borda do centro, que o rotador acende sobre a
+// fatia da etapa ("trazer a fatia um pouquinho para frente" — André,
+// 19/12/2026). A geometria do destaque de cada fatia fica nos data-h* do
+// .arc-hl (hv = verde, ha = amarelo, hr = vermelho) e o % de cada fatia nos
+// data-p* do svg (pv/pa/pr, de fatiasDe), para o rotador usar.
+function anelSVG(a){
+  const C = 2*Math.PI*29.5, C2 = 2*Math.PI*27;
+  let f1 = 100, s = 100;
+  if(a && a.total){
+    s = saudeDe(a);
+    f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
+  }
+  function seg(p0, p1, cc){
+    const len = Math.max(0, p1-p0)/100*cc;
+    return {da: len.toFixed(2)+' '+(cc-len).toFixed(2), df: (-(p0/100*cc)).toFixed(2)};
+  }
+  const v = seg(0, f1, C), am = seg(f1, s, C), vm = seg(s, 100, C);
+  const hv = seg(0, f1, C2), ham = seg(f1, s, C2), hvm = seg(s, 100, C2);
+  const ft = fatiasDe(a);
+  function arc(fatia, cor, g){
+    return '<circle class="arc" data-fatia="'+fatia+'" cx="33" cy="33" r="29.5" fill="none" stroke="'+cor+'" stroke-width="7" stroke-dasharray="'+g.da+'" stroke-dashoffset="'+g.df+'"/>';
+  }
+  return '<svg class="anel" viewBox="0 0 66 66" width="66" height="66" aria-hidden="true" data-pv="'+ft.verde+'" data-pa="'+ft.amarelo+'" data-pr="'+ft.vermelho+'">'
+    + '<g transform="rotate(-90 33 33)">'
+    + arc('verde', COR_ESTADO.verde, v)
+    + arc('amarelo', COR_ESTADO.amarelo, am)
+    + arc('vermelho', COR_ESTADO.vermelho, vm)
+    + '<circle class="centro" cx="33" cy="33" r="26"/>'
+    + '<circle class="arc-hl" cx="33" cy="33" r="27" fill="none" stroke="'+COR_ESTADO.verde+'" stroke-width="12" stroke-dasharray="0 '+C2.toFixed(2)+'" stroke-dashoffset="0"'
+    + ' data-hv-da="'+hv.da+'" data-hv-df="'+hv.df+'" data-ha-da="'+ham.da+'" data-ha-df="'+ham.df+'" data-hr-da="'+hvm.da+'" data-hr-df="'+hvm.df+'"/>'
+    + '</g></svg>';
+}
 // Composição do bloco nas mesmas 3 fatias do anel (anelGrad), para o detalhamento
 // ao clicar (chips): percentuais E quantidades por fatia, sobre a carteira total.
 // Verde + amarelo = saúde (saudeDe); vermelho = 100 − saúde.
@@ -710,23 +751,46 @@ function fatiasDe(a){
     nr: (a.venc||0)
   };
 }
-// Rotação do número no centro dos anéis dos TUs (André, 19/12/2026): a cada ~3s
-// o centro alterna SAÚDE → % VERMELHA (vencidas) → % AMARELA (dentro da
-// tolerância) → SAÚDE..., cada valor na cor da sua fatia, para o painel ficar
-// dinâmico. Um único timer global troca todos os TUs juntos. Os três valores
-// ficam guardados nos data-* do span .dentro (ver montaEsquema). O centro do
-// anel é escuro (#1e293b), por isso o amarelo da etapa usa um âmbar legível
-// nesse fundo (#f59e0b); a saúde volta à cor padrão do centro (CSS).
+// Rotação do centro dos anéis dos TUs (André, 19/12/2026): a cada 5s o centro
+// alterna SAÚDE → % VERMELHA (vencidas) → % AMARELA (dentro da tolerância) →
+// SAÚDE..., cada valor na cor da sua fatia, para o painel ficar dinâmico. E a
+// FATIA da etapa "vem um pouquinho para frente": o arco de destaque (.arc-hl,
+// ver anelSVG) acende sobre ela, na cor plena, enquanto as outras duas fatias
+// recuam (opacidade 0,38). Se a fatia da etapa é 0% naquele TU, só o número
+// troca — nada é destacado nem recuado. Um único timer global troca todos os
+// TUs juntos. Os valores ficam nos data-* do span .dentro e do svg .anel (ver
+// montaEsquema/anelSVG). O centro do anel é escuro (#1e293b), por isso o
+// amarelo do NÚMERO usa um âmbar legível nesse fundo (#f59e0b); a saúde volta
+// à cor padrão do centro (CSS).
 let _rotEtapa = 0;
 function rotacionaCentros(){
   _rotEtapa = (_rotEtapa + 1) % 3;
-  document.querySelectorAll('.tu .dentro').forEach(function(sp){
-    if(_rotEtapa === 1){ sp.textContent = sp.dataset.verm; sp.style.color = COR_ESTADO.vermelho; }
-    else if(_rotEtapa === 2){ sp.textContent = sp.dataset.am; sp.style.color = '#f59e0b'; }
-    else { sp.textContent = sp.dataset.saude; sp.style.color = ''; }
+  const fatia = _rotEtapa === 1 ? 'vermelho' : (_rotEtapa === 2 ? 'amarelo' : 'verde');
+  const hk = _rotEtapa === 1 ? 'hr' : (_rotEtapa === 2 ? 'ha' : 'hv');
+  document.querySelectorAll('.tu').forEach(function(btn){
+    const sp = btn.querySelector('.dentro');
+    if(sp){
+      if(_rotEtapa === 1){ sp.textContent = sp.dataset.verm; sp.style.color = COR_ESTADO.vermelho; }
+      else if(_rotEtapa === 2){ sp.textContent = sp.dataset.am; sp.style.color = '#f59e0b'; }
+      else { sp.textContent = sp.dataset.saude; sp.style.color = ''; }
+    }
+    const svg = btn.querySelector('.anel'), hl = btn.querySelector('.arc-hl');
+    if(!svg || !hl) return;
+    const pct = parseFloat(fatia === 'verde' ? svg.dataset.pv : (fatia === 'amarelo' ? svg.dataset.pa : svg.dataset.pr)) || 0;
+    btn.querySelectorAll('.arc').forEach(function(arc){
+      arc.style.opacity = (pct > 0 && arc.dataset.fatia !== fatia) ? '0.38' : '';
+    });
+    if(pct > 0){
+      hl.setAttribute('stroke', COR_ESTADO[fatia]);
+      hl.setAttribute('stroke-dasharray', hl.dataset[hk+'Da']);
+      hl.setAttribute('stroke-dashoffset', hl.dataset[hk+'Df']);
+      hl.style.opacity = '1';
+    } else {
+      hl.style.opacity = '0';
+    }
   });
 }
-setInterval(rotacionaCentros, 3000);
+setInterval(rotacionaCentros, 5000);
 function estadoOrdens(a){
   if(a && (a.venc||0)>0) return 'vermelho';
   if(a && (a.dentro||0)>0) return 'amarelo';
@@ -847,7 +911,7 @@ function montaEsquema(){
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:'+anelGrad(a)+'" onclick="showTU('+t+')"><span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
