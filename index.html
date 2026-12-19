@@ -164,7 +164,7 @@
         <span><i style="background:#facc15"></i>amarelo — atenção: ordem dentro da tolerância ou defeito aberto</span>
         <span><i style="background:#ef4444"></i>vermelho — tem ordem vencida ou defeito com prazo vencido</span>
         <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b>; o número da barra é a <b>saúde daquela linha</b> no segmento</span>
-        <span>o <b>anel (rosca)</b> do TU mostra a <b>saúde</b> dele: o arco preenche na cor do estado (verde, amarelo ou vermelho) até a saúde%; o <b>branco é o restante</b> do anel; o número no centro é a saúde do TU</span>
+        <span>o <b>anel (rosca)</b> do TU é dividido <b>na proporção da carteira</b> dele: <b>verde</b> = em dia, <b>amarelo</b> = dentro da janela de tolerância, <b>vermelho</b> = vencidas; verde + amarelo somam a <b>saúde</b> e o número no centro é a saúde do TU</span>
         <span>as linhazinhas <b>tracejadas</b> com nomes (1D1T, 2D2T, W01T...) são os <b>circuitos de via (CDV)</b> desenhados sobre a própria barra de cada linha, com a largura proporcional ao comprimento do circuito</span>
         <span>a consolidação também é <b>por circuito</b>: nome do circuito em <b style="color:#facc15">amarelo</b> = atenção naquele circuito; em <b style="color:#ef4444">vermelho</b> = vencida ou defeito vencido nele; <b>cinza</b> = circuito em dia</span>
         <span><span class="pontopisca evento" style="margin-right:5px"></span>bolinha vermelha piscando = evento vigente (no segmento ou no TU); defeito comum não pisca — aparece no detalhe ao tocar no TU/segmento</span>
@@ -203,7 +203,7 @@
     <section>
       <h2>⚠️ Radar — demandas e o ciclo (carteira → programada → realizada)</h2>
       <p class="muted">A saúde melhora quando a demanda completa o ciclo. O que está parado no meio do caminho aparece aqui. Carteira de referência: MapaProg de 18/12/2026.</p>
-      <p><b>Saúde (o que os anéis e as barras mostram):</b> Saúde% = 100% − % de ordens <b>vencidas</b> da área, contando todas as ordens da carteira do local (abertas e encerradas) — o que já foi realizado é histórico e não pesa. A cor é a do estado da área: <b>verde</b> = em dia; <b>amarelo</b> = atenção (ordem dentro da janela de tolerância ou defeito aberto); <b>vermelho</b> = tem ordem vencida ou defeito com prazo vencido. O anel de cada TU preenche até a saúde% dele, na cor do estado, e o centro guarda o número da saúde.</p>
+      <p><b>Saúde (o que os anéis e as barras mostram):</b> Saúde% = 100% − % de ordens <b>vencidas</b> da área, contando todas as ordens da carteira do local (abertas e encerradas) — o que já foi realizado é histórico e não pesa. A cor é a do estado da área: <b>verde</b> = em dia; <b>amarelo</b> = atenção (ordem dentro da janela de tolerância ou defeito aberto); <b>vermelho</b> = tem ordem vencida ou defeito com prazo vencido. O anel de cada TU é dividido em três fatias na proporção da carteira dele — verde (em dia), amarelo (dentro da janela de tolerância) e vermelho (vencidas) — e o centro guarda o número da saúde.</p>
       <ul>
         <li><b>Defeito de ultrassom — km 146+686, Linha 1</b> — entre o TU 139 e o TU 149. Detectado em 07/12; prazo de retirada de 90 dias (≈ 07/03/2027). <span class="chip no">não consta na carteira</span> <span class="chip no">não programada</span></li>
         <li><b>Carro controle P0 — km 83+935, Linha 1</b> — do início do trecho ao TU 085. Detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); ponto em ilha de dormentes de madeira. <span class="chip no">aguardando OM</span> <span class="chip no">não programada</span></li>
@@ -286,7 +286,7 @@
   </div>
 </main>
 <footer>
-  <p><b>Como a saúde é calculada (modelo do André, 18/12/2026):</b> Saúde% = 100% − (% de ordens <b>vencidas</b> da área), contando <b>todas as ordens da carteira do local, abertas e encerradas</b> — o que já foi realizado é histórico e não pesa. A cor da área: <b>vermelho</b> se houver qualquer ordem vencida ou defeito com prazo vencido; <b>amarelo</b> se houver ordem dentro da janela de tolerância (entre a tolerância mínima e a máxima que vêm na planilha) ou defeito aberto; <b>verde</b> se não houver nada disso. Ordens <b>sem janela definida</b> na planilha contam no total da área, mas não mudam a cor sozinhas. O anel (rosca) de cada TU preenche o arco na proporção da saúde, numa cor só — a do estado do TU — e o restante fica branco; o número no centro é a saúde. Os números vêm da carteira <b>“1. MAPA_PROG - Eletro e Amv Super - VTM 04.xlsx” de 18/12/2026</b> (a mais recente, enviada pelo André).</p>
+  <p><b>Como a saúde é calculada (modelo do André, 18/12/2026):</b> Saúde% = 100% − (% de ordens <b>vencidas</b> da área), contando <b>todas as ordens da carteira do local, abertas e encerradas</b> — o que já foi realizado é histórico e não pesa. A cor da área: <b>vermelho</b> se houver qualquer ordem vencida ou defeito com prazo vencido; <b>amarelo</b> se houver ordem dentro da janela de tolerância (entre a tolerância mínima e a máxima que vêm na planilha) ou defeito aberto; <b>verde</b> se não houver nada disso. Ordens <b>sem janela definida</b> na planilha contam no total da área, mas não mudam a cor sozinhas. O anel (rosca) de cada TU é dividido em três fatias na proporção da carteira dele: verde = em dia (antes da tolerância, sem janela definida ou já encerradas), amarelo = dentro da janela de tolerância, vermelho = vencidas; verde + amarelo somam a saúde, e o vermelho é o que falta para 100%; o número no centro é a saúde. Os números vêm da carteira <b>“1. MAPA_PROG - Eletro e Amv Super - VTM 04.xlsx” de 18/12/2026</b> (a mais recente, enviada pelo André).</p>
   <p><b>Itens de sinalização sem OM entram na conta:</b> os itens de tipo “SEM OM” — na planilha, os de status sistema “-”, em geral itens de sinalização dos TUs — <b>contam na saúde como qualquer demanda</b> (regra do André de 10/12/2026: demanda aberta é problema do local, tenha OM ou não). A contagem deles aparece no detalhe de cada TU/segmento e a lista de ordens abertas exibe todos os itens, com os sem OM marcados.</p>
   <p><b>Método:</b> item com km dentro da faixa de CDV de um TU conta no TU; item com km entre dois TUs conta no segmento entre eles. A linha (L1/L2) vem do código de local da planilha (L0001/L0002) ou da citação na descrição (“LINHA 1/2”, “L1/L2”); quando não dá para derivar, o item entra como “sem linha definida” no detalhe do TU/segmento. Os <b>circuitos de via (CDV)</b> desenhados nas linhas do esquemático — 69 circuitos, 32 na Linha 1 e 37 na Linha 2 — vêm do diagrama de sinalização da Vale (Projeto Executivo Telecomunicações e Sinalização — Duplicação da Linha Tronco), com início e fim em km lidos das plantas. Itens de pátio (PATIOVM) e ordens sem km não entram nos blocos do esquemático.</p>
   <p>Fontes do resumo: 5 grupos de WhatsApp (somente leitura) — Informação PCM, Integração Eletrovia, EFC Transporte Sustentável, Report US e VTM - Liderança TEC — carteira MapaProg (18/12/2026), planilha do carro controle “ICC 2026-011- Planilha Integrada.xlsb” (lida em 10/12/2026) e PGS-003977. Nada aqui foi inventado: o que não está confirmado está marcado como pendente ou a conferir.</p>
@@ -684,6 +684,16 @@ function saudeDe(a){
   return Math.round((100 - 100*(a.venc||0)/a.total)*10)/10;
 }
 const COR_ESTADO = {verde:'#4ade80', amarelo:'#facc15', vermelho:'#ef4444'};
+// Anel do TU em 3 fatias proporcionais à carteira total do bloco (André, 19/12/2026):
+// VERDE = em dia (antes da tolerância + sem janela + já encerradas), AMARELO =
+// dentro da janela de tolerância, VERMELHO = vencidas. Verde + amarelo = saúde%
+// (o número do centro); vermelho = 100 − saúde%.
+function anelGrad(a){
+  if(!a || !a.total) return 'conic-gradient(from -90deg, '+COR_ESTADO.verde+' 100%, '+COR_ESTADO.vermelho+' 100%)';
+  const s = saudeDe(a);
+  const f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
+  return 'conic-gradient(from -90deg, '+COR_ESTADO.verde+' '+f1+'%, '+COR_ESTADO.amarelo+' '+f1+'%, '+COR_ESTADO.amarelo+' '+s+'%, '+COR_ESTADO.vermelho+' '+s+'%)';
+}
 function estadoOrdens(a){
   if(a && (a.venc||0)>0) return 'vermelho';
   if(a && (a.dentro||0)>0) return 'amarelo';
@@ -804,7 +814,7 @@ function montaEsquema(){
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:conic-gradient(from -90deg, '+COR_ESTADO[et]+' '+p+'%, #f1f5f9 '+p+'%)" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:'+anelGrad(a)+'" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
