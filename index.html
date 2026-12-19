@@ -46,12 +46,11 @@
   .tubloco{flex:84 1 0;min-width:68px;text-align:center;position:relative}
   .tudot{position:absolute;top:-3px;right:10px;width:11px;height:11px}
   .tu{width:66px;height:66px;border-radius:50%;margin:0 auto;padding:0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;background:transparent}
-  .tu .anel{position:absolute;inset:0;display:block;pointer-events:none}
-  .tu .anel .arc{transition:opacity .6s ease}
-  .tu .anel .arc-hl{transition:opacity .6s ease;opacity:0}
+  .tu .anel{position:absolute;inset:0;display:block;pointer-events:none;overflow:visible}
+  .tu .anel .arc{transition:opacity 1.8s ease-in-out,transform 1.8s ease-in-out,filter 1.8s ease-in-out;transform-box:fill-box;transform-origin:center}
   .tu .anel .centro{fill:#1e293b;transition:fill .2s ease}
   .tu:hover .anel .centro,.tu.sel .anel .centro{fill:#0f172a}
-  .tu .dentro{width:52px;height:52px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0}
+  .tu .dentro{width:52px;height:52px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0;transition:opacity .9s ease-in-out,color 1.8s ease-in-out}
   .tu:hover .dentro,.tu.sel .dentro{box-shadow:0 0 0 2px #38bdf8}
   .tubloco b{display:block;margin-top:6px;font-size:14px}
   .tubloco span{font-size:11px;color:#94a3b8}
@@ -702,14 +701,13 @@ function anelGrad(a){
 // Anel do TU como SVG de 3 arcos, com EXATAMENTE as mesmas fronteiras de
 // anelGrad/fatiasDe (verde 0→f1, amarelo f1→saúde, vermelho saúde→100):
 // banda de 7px (r 29,5) sobre o centro escuro (disco r 26, #1e293b) — o mesmo
-// visual do conic-gradient — MAIS um arco de DESTAQUE (.arc-hl, banda de 12px,
-// r 27) desenhado por cima da borda do centro, que o rotador acende sobre a
-// fatia da etapa ("trazer a fatia um pouquinho para frente" — André,
-// 19/12/2026). A geometria do destaque de cada fatia fica nos data-h* do
-// .arc-hl (hv = verde, ha = amarelo, hr = vermelho) e o % de cada fatia nos
-// data-p* do svg (pv/pa/pr, de fatiasDe), para o rotador usar.
+// visual do conic-gradient. O DESTAQUE da fatia da etapa é feito pelo rotador
+// direto no arco (.arc): a fatia ativa SALTA PARA FORA do anel (scale a partir
+// do centro + drop-shadow, efeito 3D de que se levantou) enquanto as outras
+// duas perdem um pouco do brilho (opacidade 0,6) — André, 19/12/2026. O % de
+// cada fatia fica nos data-p* do svg (pv/pa/pr, de fatiasDe), para o rotador.
 function anelSVG(a){
-  const C = 2*Math.PI*29.5, C2 = 2*Math.PI*27;
+  const C = 2*Math.PI*29.5;
   let f1 = 100, s = 100;
   if(a && a.total){
     s = saudeDe(a);
@@ -720,7 +718,6 @@ function anelSVG(a){
     return {da: len.toFixed(2)+' '+(cc-len).toFixed(2), df: (-(p0/100*cc)).toFixed(2)};
   }
   const v = seg(0, f1, C), am = seg(f1, s, C), vm = seg(s, 100, C);
-  const hv = seg(0, f1, C2), ham = seg(f1, s, C2), hvm = seg(s, 100, C2);
   const ft = fatiasDe(a);
   function arc(fatia, cor, g){
     return '<circle class="arc" data-fatia="'+fatia+'" cx="33" cy="33" r="29.5" fill="none" stroke="'+cor+'" stroke-width="7" stroke-dasharray="'+g.da+'" stroke-dashoffset="'+g.df+'"/>';
@@ -731,8 +728,6 @@ function anelSVG(a){
     + arc('amarelo', COR_ESTADO.amarelo, am)
     + arc('vermelho', COR_ESTADO.vermelho, vm)
     + '<circle class="centro" cx="33" cy="33" r="26"/>'
-    + '<circle class="arc-hl" cx="33" cy="33" r="27" fill="none" stroke="'+COR_ESTADO.verde+'" stroke-width="12" stroke-dasharray="0 '+C2.toFixed(2)+'" stroke-dashoffset="0"'
-    + ' data-hv-da="'+hv.da+'" data-hv-df="'+hv.df+'" data-ha-da="'+ham.da+'" data-ha-df="'+ham.df+'" data-hr-da="'+hvm.da+'" data-hr-df="'+hvm.df+'"/>'
     + '</g></svg>';
 }
 // Composição do bloco nas mesmas 3 fatias do anel (anelGrad), para o detalhamento
@@ -754,41 +749,65 @@ function fatiasDe(a){
 // Rotação do centro dos anéis dos TUs (André, 19/12/2026): a cada 5s o centro
 // alterna SAÚDE → % VERMELHA (vencidas) → % AMARELA (dentro da tolerância) →
 // SAÚDE..., cada valor na cor da sua fatia, para o painel ficar dinâmico. E a
-// FATIA da etapa "vem um pouquinho para frente": o arco de destaque (.arc-hl,
-// ver anelSVG) acende sobre ela, na cor plena, enquanto as outras duas fatias
-// recuam (opacidade 0,38). Se a fatia da etapa é 0% naquele TU, só o número
-// troca — nada é destacado nem recuado. Um único timer global troca todos os
-// TUs juntos. Os valores ficam nos data-* do span .dentro e do svg .anel (ver
-// montaEsquema/anelSVG). O centro do anel é escuro (#1e293b), por isso o
-// amarelo do NÚMERO usa um âmbar legível nesse fundo (#f59e0b); a saúde volta
-// à cor padrão do centro (CSS).
+// FATIA da etapa SOBE PARA FORA do anel, junto com o valor dela no centro: o
+// arco dela cresce (scale(1.12) a partir do centro do anel, com drop-shadow —
+// efeito 3D de que se levantou do anel) enquanto as outras duas perdem um
+// pouco do brilho (opacidade 0,6). Se a fatia da etapa é 0% naquele TU, só o
+// número troca — nada é destacado nem apagado.
+// A TRANSIÇÃO é lenta e suave (correção do André, 19/12/2026: o problema não
+// era o intervalo de 5s, era a passagem brusca de um estado para o outro):
+// opacidade/transform/filter dos arcos transicionam em 1,8s ease-in-out (CSS)
+// e o NÚMERO troca por crossfade — desvanece em ~0,9s (opacity no CSS), troca
+// texto e cor no meio (setTimeout de 900ms) e surge de volta em ~0,9s, com a
+// cor transicionando em 1,8s (CSS). A fatia sobe devagar e desce devagar.
+// Um único timer global troca todos os TUs juntos. Os valores ficam nos
+// data-* do span .dentro e do svg .anel (ver montaEsquema/anelSVG). O centro
+// do anel é escuro (#1e293b), por isso o amarelo do NÚMERO usa um âmbar
+// legível nesse fundo (#f59e0b); a saúde volta à cor padrão do centro (CSS).
 let _rotEtapa = 0;
 function rotacionaCentros(){
   _rotEtapa = (_rotEtapa + 1) % 3;
-  const fatia = _rotEtapa === 1 ? 'vermelho' : (_rotEtapa === 2 ? 'amarelo' : 'verde');
-  const hk = _rotEtapa === 1 ? 'hr' : (_rotEtapa === 2 ? 'ha' : 'hv');
+  const etapa = _rotEtapa;
+  const fatia = etapa === 1 ? 'vermelho' : (etapa === 2 ? 'amarelo' : 'verde');
+  const spans = [];
   document.querySelectorAll('.tu').forEach(function(btn){
     const sp = btn.querySelector('.dentro');
     if(sp){
-      if(_rotEtapa === 1){ sp.textContent = sp.dataset.verm; sp.style.color = COR_ESTADO.vermelho; }
-      else if(_rotEtapa === 2){ sp.textContent = sp.dataset.am; sp.style.color = '#f59e0b'; }
-      else { sp.textContent = sp.dataset.saude; sp.style.color = ''; }
+      sp.style.opacity = '0'; // crossfade: o valor atual desvanece (~0,9s)
+      spans.push(sp);
     }
-    const svg = btn.querySelector('.anel'), hl = btn.querySelector('.arc-hl');
-    if(!svg || !hl) return;
+    const svg = btn.querySelector('.anel');
+    if(!svg) return;
     const pct = parseFloat(fatia === 'verde' ? svg.dataset.pv : (fatia === 'amarelo' ? svg.dataset.pa : svg.dataset.pr)) || 0;
     btn.querySelectorAll('.arc').forEach(function(arc){
-      arc.style.opacity = (pct > 0 && arc.dataset.fatia !== fatia) ? '0.38' : '';
+      if(pct > 0 && arc.dataset.fatia === fatia){
+        // fatia do momento: sobe para fora, brilho pleno + sombra (3D)
+        arc.style.opacity = '';
+        arc.style.transform = 'scale(1.12)';
+        arc.style.filter = 'brightness(1.1) drop-shadow(0 2px 4px rgba(0,0,0,.6))';
+      } else if(pct > 0){
+        // demais fatias: perdem só um pouco do brilho
+        arc.style.opacity = '0.6';
+        arc.style.transform = '';
+        arc.style.filter = '';
+      } else {
+        arc.style.opacity = '';
+        arc.style.transform = '';
+        arc.style.filter = '';
+      }
     });
-    if(pct > 0){
-      hl.setAttribute('stroke', COR_ESTADO[fatia]);
-      hl.setAttribute('stroke-dasharray', hl.dataset[hk+'Da']);
-      hl.setAttribute('stroke-dashoffset', hl.dataset[hk+'Df']);
-      hl.style.opacity = '1';
-    } else {
-      hl.style.opacity = '0';
-    }
   });
+  // No meio do crossfade (~0,9s), troca texto e cor de todos os centros
+  // juntos; o novo valor surge desvanecendo de volta e a cor termina de
+  // transicionar suavemente (1,8s no CSS de .dentro).
+  setTimeout(function(){
+    spans.forEach(function(sp){
+      if(etapa === 1){ sp.textContent = sp.dataset.verm; sp.style.color = COR_ESTADO.vermelho; }
+      else if(etapa === 2){ sp.textContent = sp.dataset.am; sp.style.color = '#f59e0b'; }
+      else { sp.textContent = sp.dataset.saude; sp.style.color = ''; }
+      sp.style.opacity = '1';
+    });
+  }, 900);
 }
 setInterval(rotacionaCentros, 5000);
 function estadoOrdens(a){
