@@ -694,6 +694,39 @@ function anelGrad(a){
   const f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
   return 'conic-gradient(from -90deg, '+COR_ESTADO.verde+' '+f1+'%, '+COR_ESTADO.amarelo+' '+f1+'%, '+COR_ESTADO.amarelo+' '+s+'%, '+COR_ESTADO.vermelho+' '+s+'%)';
 }
+// Composição do bloco nas mesmas 3 fatias do anel (anelGrad), para o detalhamento
+// ao clicar (chips): percentuais E quantidades por fatia, sobre a carteira total.
+// Verde + amarelo = saúde (saudeDe); vermelho = 100 − saúde.
+function fatiasDe(a){
+  if(!a || !a.total) return {verde:100, amarelo:0, vermelho:0, nv:0, na:0, nr:0};
+  const s = saudeDe(a);
+  const f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
+  return {
+    verde: f1,
+    amarelo: Math.round((s - f1)*10)/10,
+    vermelho: Math.round((100 - s)*10)/10,
+    nv: a.total - (a.dentro||0) - (a.venc||0),
+    na: (a.dentro||0),
+    nr: (a.venc||0)
+  };
+}
+// Rotação do número no centro dos anéis dos TUs (André, 19/12/2026): a cada ~3s
+// o centro alterna SAÚDE → % VERMELHA (vencidas) → % AMARELA (dentro da
+// tolerância) → SAÚDE..., cada valor na cor da sua fatia, para o painel ficar
+// dinâmico. Um único timer global troca todos os TUs juntos. Os três valores
+// ficam guardados nos data-* do span .dentro (ver montaEsquema). O centro do
+// anel é escuro (#1e293b), por isso o amarelo da etapa usa um âmbar legível
+// nesse fundo (#f59e0b); a saúde volta à cor padrão do centro (CSS).
+let _rotEtapa = 0;
+function rotacionaCentros(){
+  _rotEtapa = (_rotEtapa + 1) % 3;
+  document.querySelectorAll('.tu .dentro').forEach(function(sp){
+    if(_rotEtapa === 1){ sp.textContent = sp.dataset.verm; sp.style.color = COR_ESTADO.vermelho; }
+    else if(_rotEtapa === 2){ sp.textContent = sp.dataset.am; sp.style.color = '#f59e0b'; }
+    else { sp.textContent = sp.dataset.saude; sp.style.color = ''; }
+  });
+}
+setInterval(rotacionaCentros, 3000);
 function estadoOrdens(a){
   if(a && (a.venc||0)>0) return 'vermelho';
   if(a && (a.dentro||0)>0) return 'amarelo';
@@ -814,7 +847,7 @@ function montaEsquema(){
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:'+anelGrad(a)+'" onclick="showTU('+t+')"><span class="dentro">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" style="background:'+anelGrad(a)+'" onclick="showTU('+t+')"><span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
@@ -834,6 +867,12 @@ function chips(a, est){
     + '<span class="tot">Vencidas <b>'+a.venc+'</b></span>';
   if(a.semj>0) h += '<span class="tot">Sem janela definida <b>'+a.semj+'</b></span>';
   h += '</div>';
+  const ft = fatiasDe(a), it = function(n){ return n===1 ? 'item' : 'itens'; };
+  h += '<p class="muted" style="margin:8px 0 0">Composição: '
+    + '<span style="color:'+COR_ESTADO.verde+'">●</span> <b style="color:'+COR_ESTADO.verde+'">verde '+fmt(ft.verde)+'</b> ('+ft.nv+' '+it(ft.nv)+', em dia) · '
+    + '<span style="color:'+COR_ESTADO.amarelo+'">●</span> <b style="color:'+COR_ESTADO.amarelo+'">amarelo '+fmt(ft.amarelo)+'</b> ('+ft.na+' '+it(ft.na)+', dentro da tolerância) · '
+    + '<span style="color:'+COR_ESTADO.vermelho+'">●</span> <b style="color:'+COR_ESTADO.vermelho+'">vermelho '+fmt(ft.vermelho)+'</b> ('+ft.nr+' '+it(ft.nr)+', vencidas) '
+    + '→ saúde = verde + amarelo = <b>'+fmt(sv)+'</b></p>';
   const sn = a.som ? a.som.n : 0;
   h += '<p class="muted" style="margin:8px 0 0">Itens de sinalização sem OM entre as abertas: <b style="color:#e2e8f0">'+sn+'</b> — entram na conta como os demais itens.</p>';
   return h;
