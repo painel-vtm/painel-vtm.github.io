@@ -714,13 +714,23 @@ function anelSVG(a){
     f1 = Math.round((100 - 100*((a.dentro||0)+(a.venc||0))/a.total)*10)/10;
   }
   function seg(p0, p1, cc){
-    const len = Math.max(0, p1-p0)/100*cc;
-    return {da: len.toFixed(2)+' '+(cc-len).toFixed(2), df: (-(p0/100*cc)).toFixed(2)};
+    // Contorno arredondado (André, 21/12/2026): cada fatia é recuada nas duas
+    // pontas (folga total de 10, maior que a largura do traço) para a ponta
+    // redonda (linecap round) não encostar na fatia vizinha; na fatia de 100%
+    // a folga vira o vão no topo do anel. Fatia vazia (0%) não é desenhada —
+    // com ponta redonda, um traço de comprimento 0 viraria uma bolinha.
+    const GAP = 10;
+    const full = Math.max(0, p1-p0)/100*cc;
+    if(full <= 0) return {vazio:true};
+    const len = Math.max(0, full - GAP);
+    const start = p0/100*cc + (full - len)/2;
+    return {da: len.toFixed(2)+' '+(cc-len).toFixed(2), df: (-start).toFixed(2)};
   }
   const v = seg(0, f1, C), am = seg(f1, s, C), vm = seg(s, 100, C);
   const ft = fatiasDe(a);
   function arc(fatia, cor, g){
-    return '<circle class="arc" data-fatia="'+fatia+'" cx="33" cy="33" r="29.5" fill="none" stroke="'+cor+'" stroke-width="7" stroke-dasharray="'+g.da+'" stroke-dashoffset="'+g.df+'"/>';
+    if(g.vazio) return '';
+    return '<circle class="arc" data-fatia="'+fatia+'" cx="33" cy="33" r="29.5" fill="none" stroke="'+cor+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+g.da+'" stroke-dashoffset="'+g.df+'"/>';
   }
   return '<svg class="anel" viewBox="0 0 66 66" width="66" height="66" aria-hidden="true" data-pv="'+ft.verde+'" data-pa="'+ft.amarelo+'" data-pr="'+ft.vermelho+'">'
     + '<g transform="rotate(-90 33 33)">'
