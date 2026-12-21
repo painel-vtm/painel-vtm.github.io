@@ -91,6 +91,7 @@
   .cdvseg:first-child{border-left:none}
   .tubloco .cdvs{margin:1px 0}
   .cdvs.inbar{margin-top:3px}
+  .cdvs.acima .cdvseg{border-top:none;border-bottom:1px dashed #7d8aa0}
   .alerta{background:#451a03;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin:10px 0}
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
   .alerta ul{margin:4px 0 2px}
@@ -979,18 +980,18 @@ function showCDV(el){
   document.getElementById('detalhe').innerHTML = h;
   document.getElementById('detalhe').scrollIntoView({behavior:'smooth', block:'start'});
 }
-function tiraCDV(linha, ini, fim, naBarra, ctx){
+function tiraCDV(linha, ini, fim, naBarra, ctx, acima){
   const lista = circuitosDe(linha, ini, fim);
   if(!lista.length) return '';
   const tg = naBarra ? 'span' : 'div';
   const cxIdx = ctx ? (CDVCTX.push(ctx) - 1) : -1;
-  let h = '<'+tg+' class="cdvs'+(naBarra?' inbar':'')+'">';
+  let h = '<'+tg+' class="cdvs'+(naBarra?' inbar':'')+(acima?' acima':'')+'">';
   for(const c of lista){
     let st = 'flex:'+(c.b-c.a)+' 1 0', tit = 'Circuito '+c.n+' · km '+fmtKmN(c.a)+' a '+fmtKmN(c.b);
     if(ctx){
       const ec = estadoCircuito(c.a, c.b, ctx.items, ctx.defs);
       if(ec.n) tit += ' · '+ec.n+' aberta(s) neste circuito';
-      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]+';'; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
+      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-'+(acima?'bottom':'top')+'-color:'+COR_ESTADO[ec.e]+';'; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
     }
     const clk = ctx ? ' data-cx="'+cxIdx+'" data-ln2="'+linha+'" data-nome="'+c.n+'" data-a="'+c.a+'" data-b="'+c.b+'" onclick="cliqueCDV(event,this)"' : '';
     if(ctx) st += ';cursor:pointer';
@@ -1044,7 +1045,7 @@ function montaEsquema(){
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })})+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })}, true)+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
