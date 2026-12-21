@@ -970,7 +970,7 @@ function tiraCDV(linha, ini, fim, naBarra, ctx){
     if(ctx){
       const ec = estadoCircuito(c.a, c.b, ctx.items, ctx.defs);
       if(ec.n) tit += ' · '+ec.n+' aberta(s) neste circuito';
-      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]+'; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
+      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]+';'; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
     }
     h += '<'+tg+' class="cdvseg" style="'+st+'" title="'+tit+'">'+c.n+'</'+tg+'>';
   }
