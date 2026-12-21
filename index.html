@@ -155,6 +155,7 @@
     <button class="tab" id="tab-historico" onclick="aba('historico')">Histórico</button>
     <button class="tab" id="tab-programacoes" onclick="aba('programacoes')">Programações</button>
     <button class="tab" id="tab-trocas" onclick="aba('trocas')">Trocas de Trilho</button>
+    <button class="tab" id="tab-juntas" onclick="aba('juntas')">Junta Metálica</button>
   </div>
 
   <div id="aba-painel">
@@ -286,6 +287,16 @@
       <div id="totais-trocas"></div>
       <input class="busca" id="busca-trocas" type="search" placeholder="Buscar nas trocas (km, linha, equipe)..." oninput="renderTrocas()">
       <div id="lista-trocas"></div>
+    </section>
+  </div>
+
+  <div id="aba-juntas" style="display:none">
+    <section>
+      <h2>Junta Metálica — acompanhamento do trecho</h2>
+      <p class="muted">Juntas metálicas (JM) implantadas no trecho, acompanhadas pelas conversas dos grupos na rotina de leitura: quando são assentadas, quando a eliminação é programada e quando saem. Ordem: <b>vigentes primeiro</b>, depois as demais. Na carteira MapaProg há 13 itens de eliminação de JM já encerrados, sem detalhe por km na base — uma junta só entra como eliminada aqui quando a execução aparecer nos grupos.</p>
+      <div id="totais-juntas"></div>
+      <input class="busca" id="busca-juntas" type="search" placeholder="Buscar nas juntas (km, linha, local)..." oninput="renderJuntas()">
+      <div id="lista-juntas"></div>
     </section>
   </div>
 </main>
@@ -424,6 +435,41 @@ function renderTrocas(){
     h += '<tr><td>' + t.d + '</td><td>' + t.km + '</td><td>' + t.tr + '</td><td>' + (t.m ? t.m + ' m' : '—') + '</td><td>' + (t.tp || '—') + '</td><td>' + t.st + '</td><td>' + (t.s || '—') + '</td><td>' + t.mo + '</td><td>' + (t.eq || '—') + '</td><td>' + (t.om || '—') + '</td></tr>';
   });
   document.getElementById('lista-trocas').innerHTML = h + '</table></div>';
+}
+// ===== JUNTAS METÁLICAS (JM) — acompanhamento pelos grupos (pedido do André, 21/12/2026) =====
+// Fonte: conversas dos grupos de WhatsApp, na mesma rotina de leitura do trecho.
+// Registrar quando uma JM é implantada (assentada), quando a eliminação é programada
+// e quando ela sai (eliminada, com o retorno da execução). Ordem de exibição:
+// vigentes primeiro (km crescente), depois "a conferir", por fim as eliminadas.
+const JUNTAS = [
+ {km:'86+985', linha:'L2', local:'entre o TU 085 e o TU 094', ass:'05/12/2026', orig:'Troca de 10 m de trilho do defeito do km 86+989 (OM 202606395148)', sit:'vigente', elim:'Eliminação programada p/ 23/12/2026 — troca da junta metálica do km 86 (cronograma S+2)'},
+ {km:'86+995', linha:'L2', local:'entre o TU 085 e o TU 094', ass:'05/12/2026', orig:'Troca de 10 m de trilho do defeito do km 86+989 (OM 202606395148)', sit:'vigente', elim:'Eliminação programada p/ 23/12/2026 — troca da junta metálica do km 86 (cronograma S+2)'},
+ {km:'122+480', linha:'L2-LE', local:'entre o TU 121 e o TU 130', ass:'13/12/2026', orig:'Extremidade da troca de 12 m do defeito de ultrassom do km 122+484', sit:'vigente', elim:'Eliminação solicitada em 15/12/2026 — aguardando abertura da OM pelo CMA'},
+ {km:'122+492', linha:'L2-LE', local:'entre o TU 121 e o TU 130', ass:'13/12/2026', orig:'Extremidade da troca de 12 m do defeito de ultrassom do km 122+484', sit:'vigente', elim:'Eliminação solicitada em 15/12/2026 — aguardando abertura da OM pelo CMA'},
+ {km:'133+775', linha:'L2-LE', local:'entre o TU 130 e o TU 139', ass:'13/12/2026', orig:'Extremidade da troca de 10 m do defeito de ultrassom do km 133+779', sit:'vigente', elim:'Eliminação solicitada em 15/12/2026 — aguardando abertura da OM pelo CMA'},
+ {km:'133+785', linha:'L2-LE', local:'entre o TU 130 e o TU 139', ass:'13/12/2026', orig:'Extremidade da troca de 10 m do defeito de ultrassom do km 133+779', sit:'vigente', elim:'Eliminação solicitada em 15/12/2026 — aguardando abertura da OM pelo CMA'},
+ {km:'147+820', linha:'L2-LD', local:'entre o TU 139 e o TU 149', ass:'25/11/2026', orig:'Registro de JMs no trecho (Emerson, PCM, 07/12/2026)', sit:'vigente', elim:'Retirada programada no D+1 de 15/12/2026 (Jardeilson) — sem relatório de execução localizado'},
+ {km:'147+990', linha:'L2-LD', local:'entre o TU 139 e o TU 149', ass:'25/11/2026', orig:'Registro de JMs no trecho (Emerson, PCM, 07/12/2026)', sit:'vigente', elim:'Retirada programada no D+1 de 15/12/2026 (Jardeilson) — sem relatório de execução localizado'},
+ {km:'147+997', linha:'L2', local:'entre o TU 139 e o TU 149', ass:'25/11/2026', orig:'Registro de JMs no trecho (Emerson, PCM, 07/12/2026)', sit:'vigente', elim:'Retirada programada no D+1 de 15/12/2026 — no quadro apareceu como 147+992; sem relatório de execução localizado'},
+ {km:'94+871', linha:'—', local:'entre o TU 094 e o TU 105', ass:'', orig:'Carteira MapaProg — item de eliminação de JM aberto', sit:'conferir', elim:'OM tratada em 08/12/2026; eliminação NÃO confirmada (OM tratada não é serviço executado)'},
+ {km:'94+873', linha:'—', local:'entre o TU 094 e o TU 105', ass:'', orig:'Carteira MapaProg — item de eliminação de JM aberto', sit:'conferir', elim:'OM tratada em 08/12/2026; eliminação NÃO confirmada (OM tratada não é serviço executado)'}
+];
+function renderJuntas(){
+  const q = (document.getElementById('busca-juntas').value || '').toLowerCase();
+  const vig = JUNTAS.filter(function(j){ return j.sit==='vigente'; }).length;
+  const conf = JUNTAS.filter(function(j){ return j.sit==='conferir'; }).length;
+  const eli = JUNTAS.filter(function(j){ return j.sit==='eliminada'; }).length;
+  document.getElementById('totais-juntas').innerHTML =
+    '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#facc15">' + vig + ' vigentes</b> no trecho · ' + conf + ' a conferir · <b style="color:#4ade80">' + eli + ' eliminadas</b></p>';
+  const ordem = {vigente:0, conferir:1, eliminada:2};
+  const rotulo = {vigente:'<b style="color:#facc15">VIGENTE</b>', conferir:'<b style="color:#94a3b8">A CONFERIR</b>', eliminada:'<b style="color:#4ade80">ELIMINADA</b>'};
+  const itens = JUNTAS.filter(function(j){ return JSON.stringify(j).toLowerCase().indexOf(q) >= 0; })
+    .sort(function(a,b){ return ordem[a.sit]-ordem[b.sit]; });
+  let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Local</th><th>Assentada em</th><th>Origem</th><th>Situação</th><th>Eliminação</th></tr>';
+  itens.forEach(function(j){
+    h += '<tr><td>' + j.km + '</td><td>' + j.linha + '</td><td>' + j.local + '</td><td>' + (j.ass || '—') + '</td><td>' + j.orig + '</td><td>' + rotulo[j.sit] + '</td><td>' + j.elim + '</td></tr>';
+  });
+  document.getElementById('lista-juntas').innerHTML = h + '</table></div>';
 }
 function renderHistorico(){
   const inp = document.getElementById('busca-hist');
@@ -908,11 +954,13 @@ function aba(nome){
   document.getElementById('aba-historico').style.display = nome==='historico' ? '' : 'none';
   document.getElementById('aba-programacoes').style.display = nome==='programacoes' ? '' : 'none';
   document.getElementById('aba-trocas').style.display = nome==='trocas' ? '' : 'none';
+  document.getElementById('aba-juntas').style.display = nome==='juntas' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
   document.getElementById('tab-historico').classList.toggle('ativa', nome==='historico');
   document.getElementById('tab-programacoes').classList.toggle('ativa', nome==='programacoes');
   document.getElementById('tab-trocas').classList.toggle('ativa', nome==='trocas');
+  document.getElementById('tab-juntas').classList.toggle('ativa', nome==='juntas');
 }
 
 const fsbtn = document.getElementById('fsbtn');
@@ -1029,6 +1077,7 @@ montaEsquema();
 iniciaAlarme();
 renderHistorico();
 renderTrocas();
+renderJuntas();
 renderProgramacoes();
 </script>
 </body>
