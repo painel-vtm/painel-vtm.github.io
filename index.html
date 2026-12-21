@@ -138,6 +138,8 @@
   .cal-local{color:#94a3b8;font-size:12px;line-height:1.4}
   .cal-det{font-size:12px;line-height:1.45;margin-top:3px}
   @media(max-width:700px){.cal,.cal.seis{grid-template-columns:1fr}.cal-dia{min-height:0}}
+  #aba-juntas:fullscreen{overflow:auto;padding:16px}
+  #aba-juntas:fullscreen table{font-size:15px}
 </style>
 </head>
 <body>
@@ -292,6 +294,7 @@
 
   <div id="aba-juntas" style="display:none">
     <section>
+      <button class="fsbtn" id="jm-fs" type="button" onclick="toggleJMFS()" title="Maximizar a aba" style="float:right">⛶ Maximizar</button>
       <h2>Junta Metálica — acompanhamento do trecho</h2>
       <p class="muted">Juntas metálicas (JM) implantadas no trecho, acompanhadas pelas conversas dos grupos na rotina de leitura: quando são assentadas, quando a eliminação é programada e quando saem. Ordem: <b>vigentes primeiro</b>, depois as demais. Na carteira MapaProg há 13 itens de eliminação de JM já encerrados, sem detalhe por km na base — uma junta só entra como eliminada aqui quando a execução aparecer nos grupos.</p>
       <div id="totais-juntas"></div>
@@ -482,6 +485,11 @@ function renderJuntas(){
     });
     document.getElementById('hist-juntas').innerHTML = hh + '</table></div>';
   }
+}
+function toggleJMFS(){
+  const el = document.getElementById('aba-juntas');
+  if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+  else { el.requestFullscreen().catch(function(){}); }
 }
 function toggleHistJuntas(){
   const el = document.getElementById('hist-juntas');
