@@ -157,6 +157,7 @@
     <button class="tab" id="tab-programacoes" onclick="aba('programacoes')">Programações</button>
     <button class="tab" id="tab-trocas" onclick="aba('trocas')">Trocas de Trilho</button>
     <button class="tab" id="tab-juntas" onclick="aba('juntas')">Junta Metálica</button>
+    <button class="tab" id="tab-pre" onclick="aba('pre')">Pré-restrição</button>
   </div>
 
   <div id="aba-painel">
@@ -300,6 +301,16 @@
       <div id="lista-juntas"></div>
       <button class="tab" id="btn-hist-juntas" type="button" onclick="toggleHistJuntas()" style="margin-top:12px">Ver histórico (eliminadas)</button>
       <div id="hist-juntas" style="display:none;margin-top:10px"></div>
+    </section>
+  </div>
+  <div id="aba-pre" style="display:none">
+    <section>
+      <h2>Pré-restrição — restrições anunciadas no trecho</h2>
+      <p class="muted">Restrições de velocidade/interdições anunciadas nos grupos antes de entrarem em vigor, capturadas na rotina diária de leitura. Toque no <b>▸</b> para ver os detalhes.</p>
+      <div id="totais-pre"></div>
+      <div id="lista-pre"></div>
+      <button class="tab" id="btn-hist-pre" type="button" onclick="toggleHistPre()" style="margin-top:12px">Ver histórico (encerradas/canceladas)</button>
+      <div id="hist-pre" style="display:none;margin-top:10px"></div>
     </section>
   </div>
 </main>
@@ -1012,12 +1023,14 @@ function aba(nome){
   document.getElementById('aba-programacoes').style.display = nome==='programacoes' ? '' : 'none';
   document.getElementById('aba-trocas').style.display = nome==='trocas' ? '' : 'none';
   document.getElementById('aba-juntas').style.display = nome==='juntas' ? '' : 'none';
+  document.getElementById('aba-pre').style.display = nome==='pre' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
   document.getElementById('tab-historico').classList.toggle('ativa', nome==='historico');
   document.getElementById('tab-programacoes').classList.toggle('ativa', nome==='programacoes');
   document.getElementById('tab-trocas').classList.toggle('ativa', nome==='trocas');
   document.getElementById('tab-juntas').classList.toggle('ativa', nome==='juntas');
+  document.getElementById('tab-pre').classList.toggle('ativa', nome==='pre');
 }
 
 const fsbtn = document.getElementById('fsbtn');
@@ -1134,7 +1147,63 @@ montaEsquema();
 iniciaAlarme();
 renderHistorico();
 renderTrocas();
+// ===== PRÉ-RESTRIÇÃO — restrições anunciadas nos grupos (aba pedida pelo André, 21/12/2026) =====
+// A rotina diária de leitura dos grupos captura menções a restrição futura no trecho
+// (restrição programada, interdição anunciada, velocidade a ser imposta) e registra aqui:
+// sit 'prevista' (anunciada, ainda não vale), 'vigente' (entrou em vigor), 'encerrada' ou
+// 'cancelada' (vão para o histórico). Começa vazia: só entra o que aparecer nos grupos.
+const PRE = [
+];
+function renderPre(){
+  const prev = PRE.filter(function(p){ return p.sit==='prevista'; }).length;
+  const vig = PRE.filter(function(p){ return p.sit==='vigente'; }).length;
+  const fim = PRE.filter(function(p){ return p.sit==='encerrada' || p.sit==='cancelada'; }).length;
+  document.getElementById('totais-pre').innerHTML =
+    '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#facc15">' + prev + ' prevista(s)</b> · <b style="color:#f87171">' + vig + ' vigente(s)</b> · ' + fim + ' no histórico</p>';
+  const rotulo = {prevista:'<b style="color:#facc15">PREVISTA</b>', vigente:'<b style="color:#f87171">VIGENTE</b>', encerrada:'<b style="color:#4ade80">ENCERRADA</b>', cancelada:'<b style="color:#94a3b8">CANCELADA</b>'};
+  const ordem = {vigente:0, prevista:1, encerrada:2, cancelada:3};
+  const itens = PRE.filter(function(p){ return p.sit==='prevista' || p.sit==='vigente'; })
+    .sort(function(a,b){ return ordem[a.sit]-ordem[b.sit]; });
+  if(itens.length===0){
+    document.getElementById('lista-pre').innerHTML = '<p class="muted">Nenhuma pré-restrição capturada ainda — quando uma restrição for anunciada nos grupos, ela entra aqui.</p>';
+  } else {
+    let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Restrição</th><th>Prevista para</th><th>Situação</th><th></th></tr>';
+    itens.forEach(function(p){
+      const idx = PRE.indexOf(p);
+      h += '<tr><td><b>' + p.km + '</b></td><td>' + p.linha + '</td><td>' + p.vel + '</td><td>' + (p.quando || '—') + '</td><td>' + rotulo[p.sit] + '</td>'
+        + '<td><button class="tab" type="button" id="pre-btn-' + idx + '" onclick="togglePreDetalhe(' + idx + ')" title="Ver detalhes">▸</button></td></tr>';
+      h += '<tr id="pre-det-' + idx + '" style="display:none"><td colspan="6" style="background:#0f172a;color:#cbd5e1">'
+        + '<b>Motivo:</b> ' + (p.motivo || '—') + '<br><b>Fonte:</b> ' + (p.fonte || '—') + '<br><b>Detalhe:</b> ' + (p.det || '—') + '</td></tr>';
+    });
+    document.getElementById('lista-pre').innerHTML = h + '</table></div>';
+  }
+  const fimItens = PRE.filter(function(p){ return p.sit==='encerrada' || p.sit==='cancelada'; });
+  if(fimItens.length===0){
+    document.getElementById('hist-pre').innerHTML = '<p class="muted">Nenhuma pré-restrição encerrada ou cancelada ainda.</p>';
+  } else {
+    let hh = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Restrição</th><th>Prevista para</th><th>Situação</th></tr>';
+    fimItens.forEach(function(p){
+      hh += '<tr><td>' + p.km + '</td><td>' + p.linha + '</td><td>' + p.vel + '</td><td>' + (p.quando || '—') + '</td><td>' + rotulo[p.sit] + '</td></tr>';
+    });
+    document.getElementById('hist-pre').innerHTML = hh + '</table></div>';
+  }
+}
+function togglePreDetalhe(idx){
+  const row = document.getElementById('pre-det-' + idx);
+  const btn = document.getElementById('pre-btn-' + idx);
+  const aberto = row.style.display !== 'none';
+  row.style.display = aberto ? 'none' : '';
+  btn.textContent = aberto ? '▸' : '▾';
+}
+function toggleHistPre(){
+  const el = document.getElementById('hist-pre');
+  const btn = document.getElementById('btn-hist-pre');
+  const aberto = el.style.display !== 'none';
+  el.style.display = aberto ? 'none' : '';
+  btn.textContent = aberto ? 'Ver histórico (encerradas/canceladas)' : 'Ocultar histórico';
+}
 renderJuntas();
+renderPre();
 renderProgramacoes();
 </script>
 </body>
