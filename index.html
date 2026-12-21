@@ -92,6 +92,7 @@
   .tubloco .cdvs{margin:1px 0}
   .cdvs.inbar{margin-top:3px}
   .cdvs.acima .cdvseg{border-top:none;border-bottom:1px dashed #7d8aa0}
+  .cdvseg.sel{outline:2px solid #38bdf8;outline-offset:-1px;font-weight:700;background:rgba(56,189,248,.16)}
   .alerta{background:#451a03;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin:10px 0}
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
   .alerta ul{margin:4px 0 2px}
@@ -973,7 +974,7 @@ function estadoCircuito(a, b, items, defs){
   return {e: e, n: n};
 }
 const CDVCTX = [];
-function cliqueCDV(ev, el){ ev.stopPropagation(); showCDV(el); }
+function cliqueCDV(ev, el){ ev.stopPropagation(); document.querySelectorAll('.cdvseg.sel').forEach(function(x){ x.classList.remove('sel'); }); el.classList.add('sel'); showCDV(el); }
 function showCDV(el){
   const cx = CDVCTX[+el.getAttribute('data-cx')];
   const nome = el.getAttribute('data-nome'), ln = el.getAttribute('data-ln2');
@@ -1109,6 +1110,7 @@ function tabela(items, mostraLinha){
 }
 function marca(sel){
   document.querySelectorAll('.tu,.segbar').forEach(function(b){ b.classList.remove('sel'); });
+  document.querySelectorAll('.cdvseg.sel').forEach(function(x){ x.classList.remove('sel'); });
   if(sel){
     const b = document.querySelector(sel);
     if(b) b.classList.add('sel');
