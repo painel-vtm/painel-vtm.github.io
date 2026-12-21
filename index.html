@@ -295,7 +295,7 @@
       <h2>Junta Metálica — acompanhamento do trecho</h2>
       <p class="muted">Juntas metálicas (JM) implantadas no trecho, acompanhadas pelas conversas dos grupos na rotina de leitura: quando são assentadas, quando a eliminação é programada e quando saem. Ordem: <b>vigentes primeiro</b>, depois as demais. Na carteira MapaProg há 13 itens de eliminação de JM já encerrados, sem detalhe por km na base — uma junta só entra como eliminada aqui quando a execução aparecer nos grupos.</p>
       <div id="totais-juntas"></div>
-      <input class="busca" id="busca-juntas" type="search" placeholder="Buscar nas juntas (km, linha, local)..." oninput="renderJuntas()">
+      <input class="busca" id="busca-juntas" type="search" placeholder="Buscar nas juntas (km, linha)..." oninput="renderJuntas()">
       <div id="lista-juntas"></div>
     </section>
   </div>
@@ -465,9 +465,9 @@ function renderJuntas(){
   const rotulo = {vigente:'<b style="color:#facc15">VIGENTE</b>', conferir:'<b style="color:#94a3b8">A CONFERIR</b>', eliminada:'<b style="color:#4ade80">ELIMINADA</b>'};
   const itens = JUNTAS.filter(function(j){ return JSON.stringify(j).toLowerCase().indexOf(q) >= 0; })
     .sort(function(a,b){ return ordem[a.sit]-ordem[b.sit]; });
-  let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Local</th><th>Assentada em</th><th>Origem</th><th>Situação</th><th>Eliminação</th></tr>';
+  let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Assentada em</th><th>Origem</th><th>Situação</th><th>Eliminação</th></tr>';
   itens.forEach(function(j){
-    h += '<tr><td>' + j.km + '</td><td>' + j.linha + '</td><td>' + j.local + '</td><td>' + (j.ass || '—') + '</td><td>' + j.orig + '</td><td>' + rotulo[j.sit] + '</td><td>' + j.elim + '</td></tr>';
+    h += '<tr><td>' + j.km + '</td><td>' + j.linha + '</td><td>' + (j.ass || '—') + '</td><td>' + j.orig + '</td><td>' + rotulo[j.sit] + '</td><td>' + j.elim + '</td></tr>';
   });
   document.getElementById('lista-juntas').innerHTML = h + '</table></div>';
 }
