@@ -168,7 +168,7 @@
         <span><i style="background:#4ade80"></i>verde — em dia: nada vencido, nada dentro da tolerância</span>
         <span><i style="background:#facc15"></i>amarelo — atenção: ordem dentro da tolerância ou defeito aberto</span>
         <span><i style="background:#ef4444"></i>vermelho — tem ordem vencida ou defeito com prazo vencido</span>
-        <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b>; o número da barra é a <b>saúde daquela linha</b> no segmento</span>
+        <span>barra de cima = <b>Linha 2</b> · barra de baixo = <b>Linha 1</b>; nos circuitos (CDV), <b>amarelo = atenção</b> e <b>vermelho = vencido</b>; sem cor = normal</span>
         <span>o <b>anel (rosca)</b> do TU é dividido <b>na proporção da carteira</b> dele: <b>verde</b> = em dia, <b>amarelo</b> = dentro da janela de tolerância, <b>vermelho</b> = vencidas; verde + amarelo somam a <b>saúde</b> e o número no centro é a saúde do TU</span>
         <span>as linhazinhas <b>tracejadas</b> com nomes (1D1T, 2D2T, W01T...) são os <b>circuitos de via (CDV)</b> desenhados sobre a própria barra de cada linha, com a largura proporcional ao comprimento do circuito</span>
         <span>a consolidação também é <b>por circuito</b>: nome do circuito em <b style="color:#facc15">amarelo</b> = atenção naquele circuito; em <b style="color:#ef4444">vermelho</b> = vencida ou defeito vencido nele; <b>cinza</b> = circuito em dia</span>
@@ -970,7 +970,7 @@ function tiraCDV(linha, ini, fim, naBarra, ctx){
     if(ctx){
       const ec = estadoCircuito(c.a, c.b, ctx.items, ctx.defs);
       if(ec.n) tit += ' · '+ec.n+' aberta(s) neste circuito';
-      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]+';background:'+(ec.e === 'vermelho' ? 'rgba(239,68,68,.22)' : 'rgba(250,204,21,.20)'); tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
+      if(ec.e !== 'verde'){ st += ';color:'+COR_ESTADO[ec.e]+';border-top-color:'+COR_ESTADO[ec.e]+'; tit += ec.e === 'vermelho' ? ' · tem vencida/defeito vencido' : ' · atenção neste circuito'; }
     }
     h += '<'+tg+' class="cdvseg" style="'+st+'" title="'+tit+'">'+c.n+'</'+tg+'>';
   }
