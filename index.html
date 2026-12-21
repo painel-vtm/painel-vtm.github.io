@@ -297,6 +297,8 @@
       <div id="totais-juntas"></div>
       <input class="busca" id="busca-juntas" type="search" placeholder="Buscar nas juntas (km, linha)..." oninput="renderJuntas()">
       <div id="lista-juntas"></div>
+      <button class="tab" id="btn-hist-juntas" type="button" onclick="toggleHistJuntas()" style="margin-top:12px">Ver histórico (eliminadas)</button>
+      <div id="hist-juntas" style="display:none;margin-top:10px"></div>
     </section>
   </div>
 </main>
@@ -463,13 +465,30 @@ function renderJuntas(){
     '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#facc15">' + vig + ' vigentes</b> no trecho · ' + conf + ' a conferir · <b style="color:#4ade80">' + eli + ' eliminadas</b></p>';
   const ordem = {vigente:0, conferir:1, eliminada:2};
   const rotulo = {vigente:'<b style="color:#facc15">VIGENTE</b>', conferir:'<b style="color:#94a3b8">A CONFERIR</b>', eliminada:'<b style="color:#4ade80">ELIMINADA</b>'};
-  const itens = JUNTAS.filter(function(j){ return JSON.stringify(j).toLowerCase().indexOf(q) >= 0; })
+  const itens = JUNTAS.filter(function(j){ return j.sit!=='eliminada' && JSON.stringify(j).toLowerCase().indexOf(q) >= 0; })
     .sort(function(a,b){ return ordem[a.sit]-ordem[b.sit]; });
   let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Assentada em</th><th>Origem</th><th>Situação</th><th>Eliminação</th></tr>';
   itens.forEach(function(j){
     h += '<tr><td>' + j.km + '</td><td>' + j.linha + '</td><td>' + (j.ass || '—') + '</td><td>' + j.orig + '</td><td>' + rotulo[j.sit] + '</td><td>' + j.elim + '</td></tr>';
   });
   document.getElementById('lista-juntas').innerHTML = h + '</table></div>';
+  const eliItens = JUNTAS.filter(function(j){ return j.sit==='eliminada' && JSON.stringify(j).toLowerCase().indexOf(q) >= 0; });
+  if(eliItens.length===0){
+    document.getElementById('hist-juntas').innerHTML = '<p class="muted">Nenhuma junta eliminada registrada ainda — quando uma eliminação for executada e aparecer nos grupos, ela entra aqui.</p>';
+  } else {
+    let hh = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Assentada em</th><th>Origem</th><th>Eliminação</th></tr>';
+    eliItens.forEach(function(j){
+      hh += '<tr><td>' + j.km + '</td><td>' + j.linha + '</td><td>' + (j.ass || '—') + '</td><td>' + j.orig + '</td><td>' + j.elim + '</td></tr>';
+    });
+    document.getElementById('hist-juntas').innerHTML = hh + '</table></div>';
+  }
+}
+function toggleHistJuntas(){
+  const el = document.getElementById('hist-juntas');
+  const btn = document.getElementById('btn-hist-juntas');
+  const aberto = el.style.display !== 'none';
+  el.style.display = aberto ? 'none' : '';
+  btn.textContent = aberto ? 'Ver histórico (eliminadas)' : 'Ocultar histórico';
 }
 function renderHistorico(){
   const inp = document.getElementById('busca-hist');
