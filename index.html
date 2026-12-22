@@ -342,11 +342,12 @@ const TU_KM = {85:'85+970',94:'94+282',105:'105+322',113:'113+917',121:'121+777'
 // "aguardando OM" e deixa o bloco amarelo enquanto estiver aberto.
 // "evento:true" = EVENTO VIGENTE (regras do André, 11/12/2026): SÓ evento vigente
 // tem bolinha piscando, UMA só, em VERMELHO. Defeito comum NÃO pisca — só aparece
-// no detalhe ao tocar no TU/segmento. Hoje não há evento vigente no trecho; o
-// mecanismo fica pronto para quando houver.
+// no detalhe ao tocar no TU/segmento. Evento vigente atual: TU 130 (21/12/2026).
 const DEFEITOS = [
+ {tu:130, linha:'L1', evento:true, titulo:'EVENTO VIGENTE — TU 130, AMV 01, JIC 08: talas trincadas', detalhe:'em 21/12/2026, às 13:27, a inspeção (Alfa 34, Enilton) encontrou a tala interna e a externa da JIC 08 do AMV 01 do TU 130 trincadas, fora de gabarito. Restrição de 30 km/h SOMENTE PARA A RETA. Acionamento VP às 13:32, coordenador André ciente; corretiva acionada (auto do André a caminho do km 130). Fonte: Inspetoria CCMI (conversa individual), 21/12/2026 14:24. Sem encerramento registrado até a leitura das 22:38 de 21/12.'},
+ {tu:139, linha:'L1', titulo:'VTI — ponto 139+093, AMV 1 do TU 139', detalhe:'reincidência sinalizada pelo VTI (Luis Alberto, grupo Liderança TEC, 20/12/2026); inspeção conjunta com Joaquim prevista para terça-feira 22/12/2026.'},
  {seg:4, linha:'L2', titulo:'Ultrassom — km 117+464', detalhe:'Defeito transversal (TD), tamanho M, criticidade P1, lado direito, Linha 2. Detectado em 13/12/2026 pela equipe US012 (grupo Report US). Prazo de retirada: até 29/12/2026 (alinhamento de Luis Alberto com o PCM). Sem restrição informada. Não consta na carteira de 11/12 (defeito posterior a ela); Nota 202602238569; ordem aguardando — Luis Alberto (14/12, 14:14): aguardando a geração da OM para programar com o PCM. No histórico de trocas: nenhuma troca registrada neste km.'},
-  {seg:0, linha:'L1', aguardaOM:true, titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico e plano de ação pendentes (Resenha CMA de 10/12); aguardando OM (sem OM gerada) e não programado — fica listado e deixa o segmento em atenção (amarelo) enquanto estiver aberto; ponto em ilha de dormentes de madeira.'},
+  {seg:0, linha:'L1', aguardaOM:true, titulo:'Carro controle — km 83+935, Linha 1', detalhe:'detectado em 07/12; diagnóstico feito (Luis Alberto, Liderança TEC, 20/12/2026): ilha de dormentes do km 83+900 ao 84+000 com substituição parcial por concreto, restando ~5 dormentes de madeira em condição comprometida e sem lastro; serviços: substituição de dormentes (P0), descarga de lastro e correção geométrica. Risco de restrição de 50 km/h se não tratado. PCM ficou de retornar em 21/12/2026 com a previsão de atuação da TIE Gang no local. Aguardando OM — fica listado e deixa o segmento em atenção (amarelo) enquanto estiver aberto.'},
   {seg:1, linha:'L2', vencido:true, titulo:'Laudo de ultrassom vencido — km 86+170, Linha 2', detalhe:'laudo vencido em 06/12, aguardando encerramento (Resenha CMA de 10/12) — prazo vencido: deixa o segmento em vermelho enquanto estiver aberto.'},
   {seg:1, linha:null, aguardaOM:true, titulo:'Carro controle P0 — km 88+900', detalhe:'prioridade máxima na planilha ICC 2026-011 (marcas de novembro/2026); linha não confirmada; conferido na carteira filtrada em 11/12/2026: nenhuma OM aberta correspondente — aguardando OM; fica listado e deixa o segmento em atenção (amarelo) enquanto estiver aberto.'},
   {seg:1, linha:'L2', titulo:'Carro controle P1F — km 90+154, Linha 2', detalhe:'defeito de geometria (nivelamento/empeno) da inspeção do carro controle de 13/12/2026 — planilha postada por Luis Alberto no grupo Liderança TEC em 14/12/2026; registrado no radar, sem prazo de retirada informado.'},
@@ -439,8 +440,7 @@ const TROCAS = [
  {d:'13/12/2026', km:'133+775 a 133+785', tr:'L2-LE', m:10, tp:'Não programada', st:'Executada', mo:'Defeito de ultrassom no km 133+779', eq:'Ítalo, Ronaldo, Gilson e Marionilson', om:'LDL 1595'},
  {d:'16/12/2026', km:'85+620 a 85+797', tr:'L2', m:21, tp:'Programada', st:'Executada', s:'6 soldas (km 85+697, 85+707, 85+721, 85+796, 85+720, 85+732)', mo:'Substituição do jacaré (JPM) da AMV 03 do TU 085 + 2 trilhos', eq:'Ítalo', om:'OM 202605466738 / LCL 1765'},
  {d:'17/12/2026', km:'157+647, 157+653, 157+753, 157+758 e 157+770', tr:'L1', m:110, tp:'Programada', st:'Executada', s:'5 soldas (km 157+647, 157+653, 157+753, 157+758 e 157+770)', mo:'Substituição das JIC 18 e 26 do TU 157', eq:'Ítalo', om:'OM 202604161852 e OM 202602290405 / LDL 2012'},
- {d:'21/12/2026', km:'114', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+1)'},
- {d:'22/12/2026', km:'163+400', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Troca programada (quadro S+2)'}
+ {d:'24/12/2026', km:'114+166', tr:'L2-LD', m:0, tp:'Programada', st:'Aguardando execução', mo:'Substituição de trilho programada no quadro S+1 (Judson, PCM 18/12) para 24/12/2026'}
 ];
 function renderTrocas(){
   const q = (document.getElementById('busca-trocas').value || '').toLowerCase();
@@ -606,18 +606,22 @@ const PROGRAMACOES = [
     {data:'Sáb 19/12/2026', servico:'Fixações', local:'km 163+525 e km 164+470, Linha 1 — entre o TU 157 e o fim do trecho (km 165+364)'},
     {data:'Dom 20/12/2026', servico:'Sobreaviso', local:''}
   ]},
-  {grupo:'Semana S+2 — 21 a 23/12/2026 · quadro do Emerson', itens:[
-    {data:'Seg 21/12/2026', servico:'Preparação', local:'km 106+200, Linha 1 — entre o TU 105 e o TU 113'},
-    {data:'Seg 21/12/2026', servico:'Troca de trilho', local:'km 114, Linha 2, lado direito — entre o TU 113 e o TU 121'},
-    {data:'Ter 22/12/2026', servico:'Fixações', local:'km 148+163 e km 148+499, Linha 1 — entre o TU 139 e o TU 149'},
-    {data:'Ter 22/12/2026', servico:'Troca de trilho', local:'km 163+400, Linha 2, lado direito — entre o TU 157 e o fim do trecho (km 165+364)'},
-    {data:'Qua 23/12/2026', servico:'Fixação', local:'km 82, Linha 1 — entre o início do trecho (km 81+970) e o TU 085'},
-    {data:'Qua 23/12/2026', servico:'Junta metálica', local:'km 86, Linha 2 — entre o TU 085 e o TU 094'}
+  {grupo:'Semana S+1 — 21 a 25/12/2026 · quadro do Judson (PCM, 18/12, repostado 19/12)', itens:[
+    {data:'Seg 21/12/2026', hora:'08:00', equipe:'SUPER — Italo Naanderson', servico:'Substituição da JIC 01, substituição de fixação e MP da JIC', local:'km 142+783 (JIC 01) e km 142+088, Linha 1 — entre o TU 139 e o TU 149', duracao:'5h', status:'programado — sem relatório de execução localizado no PCM até a leitura de 21/12 à noite'},
+    {data:'Seg 21/12/2026', hora:'08:00', equipe:'AMV — Jardeilson dos Santos', servico:'MP TU 105 AMV 03 e 04 + substituição de punho no AMV 04', local:'TU 105, Linha 2', duracao:'4h', status:'EXECUTADO — relatório da equipe AMV de 21/12 às 19:13: 8 de 8 OMs executadas, nenhuma cancelada (LDL 2297)'},
+    {data:'Ter 22/12/2026', hora:'08:00', equipe:'SUPER — Italo Naanderson', servico:'Substituição do jacaré do AMV 01 + apoio à AMV', local:'TU 105, Linha 1', status:'programado'},
+    {data:'Ter 22/12/2026', hora:'08:00', equipe:'AMV — Jardeilson dos Santos', servico:'MP TU 105 AMV 01 e 02; MGP TU 157', local:'TU 105, Linha 1 · TU 157', duracao:'6h', status:'programado · Ronald Freitas de folga'},
+    {data:'Qua 23/12/2026', hora:'08:00', equipe:'SUPER', servico:'Eliminação de junta metálica', local:'km 86+985, Linha 2 — entre o TU 085 e o TU 094', duracao:'3h30', status:'programado'},
+    {data:'Qua 23/12/2026', hora:'13:00', equipe:'SUPER', servico:'Substituição de fixação', local:'km 85+555, Linha 2 — entre o TU 085 e o TU 094', duracao:'1h', status:'programado'},
+    {data:'Qua 23/12/2026', hora:'08:00', equipe:'AMV', servico:'MP TU 121 AMV 03 e 04 (08:00) e AMV 01 e 02 (13:00)', local:'TU 121, Linhas 2 e 1', status:'programado'},
+    {data:'Qui 24/12/2026', hora:'08:00', equipe:'SUPER', servico:'Substituição de trilho + descarga de MCH no TU 121', local:'km 114+166, Linha 2, lado direito — entre o TU 113 e o TU 121', duracao:'5h', status:'programado'},
+    {data:'Qui 24/12/2026', hora:'07:00', equipe:'AMV — Ronald Freitas · Luis Dutra', servico:'MP TE 144/145 + lubrificação nos TEs 1, 2 e 3 (07:00); MP JIC 142 (13:00, necessário carro 24h)', local:'km 144/145 · km 142, Linha 2', status:'programado'},
+    {data:'Sex 25/12/2026', servico:'Feliz Natal — sem programação', local:''}
   ]}
 ];
 // Dia de referência do painel (hoje): a coluna dele fica destacada no
 // calendário. Atualizar junto com os quadros a cada leitura dos grupos.
-const HOJE_PROG = '2026-12-13';
+const HOJE_PROG = '2026-12-21';
 function progChave(txt){
   const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(txt || '');
   return m ? (m[3] + '-' + m[2] + '-' + m[1]) : null;
