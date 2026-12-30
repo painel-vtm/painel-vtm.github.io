@@ -37,9 +37,9 @@
   .tab.ativa{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
   /* esquemático */
   .esquema{display:flex;flex-direction:column;padding:14px 2px 6px;gap:14px}
-  .esqfileira{display:flex;align-items:center;gap:6px}
+  .esqfileira{display:flex;align-items:center;gap:10px}
   .esqfileira + .esqfileira{margin-top:16px}
-.esqfileira.fila2{margin-top:46px}
+.esqfileira.fila2{margin-top:68px}
   .segbloco{flex:132 1 0;min-width:98px;display:flex;flex-direction:column;gap:5px;position:relative}
   .segbar{display:block;width:100%;text-align:left;background:#0f172a;border:1px solid #334155;border-left:6px solid #475569;border-radius:6px;color:#e2e8f0;padding:10px;font-size:13.5px;cursor:pointer;line-height:1.35}
   .segbar b{font-size:13px}
@@ -52,7 +52,7 @@
   .tu .anel .arc{transition:opacity 1.8s ease-in-out,transform 1.8s ease-in-out,filter 1.8s ease-in-out;transform-box:fill-box;transform-origin:center}
   .tu .anel .centro{fill:#1e293b;transition:fill .2s ease}
   .tu:hover .anel .centro,.tu.sel .anel .centro{fill:#0f172a}
-  .tu .dentro{width:52px;height:52px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#e2e8f0;transition:opacity .9s ease-in-out,color 1.8s ease-in-out}
+  .tu .dentro{width:64%;height:64%;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#e2e8f0;transition:opacity .9s ease-in-out,color 1.8s ease-in-out}
   .tu:hover .dentro,.tu.sel .dentro{box-shadow:0 0 0 2px #38bdf8}
   .tubloco b{display:block;margin-top:6px;font-size:14px}
   .tubloco span{font-size:11px;color:#94a3b8}
@@ -94,6 +94,7 @@
   .tubloco .cdvs{margin:1px 0}
   .cdvs.inbar{margin-top:3px}
   .cdvs.acima .cdvseg{border-top:none;border-bottom:1px dashed #7d8aa0}
+.tubloco .cdvs.acima{margin-bottom:12px}
   .cdvseg.sel{outline:2px solid #38bdf8;outline-offset:-1px;font-weight:700;background:rgba(56,189,248,.16)}
   .alerta{background:#451a03;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;margin:10px 0}
   .alerta-tit{font-weight:700;color:#fbbf24;margin-bottom:6px}
@@ -466,7 +467,7 @@
       </ul>
       <h3>Apresentação</h3>
       <ul>
-        <li>Esquemático grande, preenchendo praticamente toda a tela (sem tela cheia); a 2ª fileira (TU 130–157) fica mais embaixo (André, 30/12/2026).</li>
+        <li>Esquemático grande, preenchendo praticamente toda a tela (sem tela cheia); a 2ª fileira (TU 130–157) fica bem mais embaixo e os circuitos da Linha 2 ficam afastados do círculo do TU, sem colar nele (André, 30/12/2026).</li>
         <li>O bloco Detalhe e o Detalhamento/legenda ficam lá embaixo, depois do esquemático — ele não precisa deles na primeira tela.</li>
         <li>Marcador de restrição: amarelo #facc15 também sobre os TUs (a regra do rótulo do km pintava de cinza — corrigido em 30/12/2026; conferir sempre no render, não só no CSS).</li>
       </ul>
@@ -1062,7 +1063,7 @@ function anelSVG(a){
     if(g.vazio) return '';
     return '<circle class="arc" data-fatia="'+fatia+'" cx="33" cy="33" r="29.5" fill="none" stroke="'+cor+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+g.da+'" stroke-dashoffset="'+g.df+'"/>';
   }
-  return '<svg class="anel" viewBox="0 0 66 66" width="66" height="66" aria-hidden="true" data-pv="'+ft.verde+'" data-pa="'+ft.amarelo+'" data-pr="'+ft.vermelho+'">'
+  return '<svg class="anel" viewBox="0 0 66 66" width="100%" height="100%" aria-hidden="true" data-pv="'+ft.verde+'" data-pa="'+ft.amarelo+'" data-pr="'+ft.vermelho+'">'
     + '<g transform="rotate(-90 33 33)">'
     + arc('verde', COR_ESTADO.verde, v)
     + arc('amarelo', COR_ESTADO.amarelo, am)
