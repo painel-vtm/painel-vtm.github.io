@@ -162,6 +162,7 @@
     <button class="tab" id="tab-juntas" onclick="aba('juntas')">Junta Metálica</button>
     <button class="tab" id="tab-restr" onclick="aba('restr')">Restrições</button>
     <button class="tab" id="tab-pre" onclick="aba('pre')">Pré-restrição</button>
+    <button class="tab" id="tab-regras" onclick="aba('regras')">Regras</button>
   </div>
 
   <div id="aba-painel">
@@ -323,6 +324,50 @@
       <div id="lista-pre"></div>
       <button class="tab" id="btn-hist-pre" type="button" onclick="toggleHistPre()" style="margin-top:12px">Ver histórico (encerradas/canceladas)</button>
       <div id="hist-pre" style="display:none;margin-top:10px"></div>
+    </section>
+  </div>
+  <div id="aba-regras" style="display:none">
+    <section>
+      <h2>Regras do painel — combinadas com o André</h2>
+      <p class="muted">Todas as regras que valem para a consolidação e para este painel, na linguagem combinada. Regra nova entra aqui no dia em que é combinada.</p>
+      <h3>Fontes e leitura</h3>
+      <ul>
+        <li>Fontes (somente leitura): Informação PCM - SUPER VTM+AMV · Integração Eletrovia · EFC Transporte Sustentável · Report US · VTM - Liderança TEC · Programação e Acionamento VP1 · conversa Inspetoria CCMI.</li>
+        <li>Modo silencioso: ler, consolidar e atualizar o painel sem enviar relatório; falar do trecho só quando o André perguntar.</li>
+        <li>Não reler histórico: continuar sempre da última marca de leitura gravada.</li>
+        <li>Dado que a fonte não traz fica em branco — nunca inventar nem deduzir.</li>
+      </ul>
+      <h3>Saúde do trecho</h3>
+      <ul>
+        <li>Saúde = 100% − (ordens vencidas ÷ carteira total do TU/segmento). Serviço realizado é histórico e não pesa.</li>
+        <li>Antes da tolerância mínima do MapaProg = verde; dentro da janela (mínima–máxima) = amarelo; vencida = vermelho.</li>
+        <li>Defeito de ultrassom, carro controle, VTI ou inspeção sensitiva deixa o bloco amarelo desde a detecção e vermelho depois do prazo.</li>
+        <li>Localização pela faixa de CDV do TU (planta/diagrama), não só pelo km do abrigo. 1D1T = Linha 1 · 2D2T = Linha 2. Centros: CINVM1 e CCUVM1.</li>
+      </ul>
+      <h3>Defeitos e eventos</h3>
+      <ul>
+        <li>Só EVENTO VIGENTE pisca no esquemático. Defeito só vira evento pelo grupo EFC Transporte Sustentável.</li>
+        <li>OM tratada não é serviço executado; serviço programado só conta como feito com relatório de execução do dia.</li>
+        <li>Toda atualização do painel revisa TODAS as abas na mesma rodada.</li>
+      </ul>
+      <h3>Restrições e pré-restrições</h3>
+      <ul>
+        <li>No sistema, restrição e precaução são a mesma coisa.</li>
+        <li>Pré-restrição é a restrição que AINDA NÃO entrou — a que vai entrar. Dá para ver antes no MapaProg, no relatório do CMA e nos parâmetros das inspeções do carro controle.</li>
+        <li>Restrição vigente aparece no esquemático como texto amarelo pequeno, sem fundo: valor e linha (ex.: 30 km/h - L2) com o km bem pequeno ao lado — no TU quando a restrição é do TU, no segmento quando é da linha.</li>
+        <li>Mouse em cima do marcador: mostra se a restrição tem data programada ou não. Clique: abre a aba Restrições no detalhe.</li>
+      </ul>
+      <h3>Junta metálica</h3>
+      <ul>
+        <li>Junta identificada pelo km exato (não só pela JIC/TU).</li>
+        <li>Junta vigente = condição ruim: segmento amarelo.</li>
+        <li>Aba atualizada toda manhã, pronta até as 07:00.</li>
+      </ul>
+      <h3>Report VTM e cobranças</h3>
+      <ul>
+        <li>Report VTM: rascunho para o André e só envia depois do OK dele, a cada envio. Relatórios de rotina estão suspensos até ele pedir de novo.</li>
+        <li><b>Cobrança de retorno (30/12/2026):</b> serviço programado para o dia sem nenhum retorno de execução encontrado nas fontes → a Aia posta no grupo VTM - Liderança TEC, sem precisar pedir autorização, uma nota curta cobrando o retorno (ex.: "Turma, aguardando confirmação de eliminação do km 122. Foi retirado? Sim ou não?") e aguarda a resposta.</li>
+      </ul>
     </section>
   </div>
 </main>
@@ -1077,6 +1122,7 @@ function aba(nome){
   document.getElementById('aba-juntas').style.display = nome==='juntas' ? '' : 'none';
   document.getElementById('aba-restr').style.display = nome==='restr' ? '' : 'none';
   document.getElementById('aba-pre').style.display = nome==='pre' ? '' : 'none';
+  document.getElementById('aba-regras').style.display = nome==='regras' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
   document.getElementById('tab-historico').classList.toggle('ativa', nome==='historico');
@@ -1085,6 +1131,7 @@ function aba(nome){
   document.getElementById('tab-juntas').classList.toggle('ativa', nome==='juntas');
   document.getElementById('tab-restr').classList.toggle('ativa', nome==='restr');
   document.getElementById('tab-pre').classList.toggle('ativa', nome==='pre');
+  document.getElementById('tab-regras').classList.toggle('ativa', nome==='regras');
 }
 
 const fsbtn = document.getElementById('fsbtn');
