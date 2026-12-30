@@ -358,7 +358,7 @@
       <ul>
         <li>No sistema, restrição e precaução são a mesma coisa.</li>
         <li>Pré-restrição é a restrição que AINDA NÃO entrou — a que vai entrar. Dá para ver antes no MapaProg, no relatório do CMA e nos parâmetros das inspeções do carro controle.</li>
-        <li>Restrição vigente aparece no esquemático como texto bem pequeno, sem fundo, TUDO em amarelo (valor, linha e km): ex.: 30 km/h - L2 e o km ao lado. Posição: restrição do TU vai ACIMA do TU, sobre a faixa do circuito de cima; restrição de linha vai SOBRE o quadrinho da Linha 2 quando é L2 e ABAIXO do quadrinho da Linha 1 quando é L1.</li>
+        <li>Restrição vigente aparece no esquemático como texto bem pequeno, sem fundo, TUDO em amarelo, só o valor e a linha (sem o km — muita informação na tela; o km aparece no passar o mouse e na aba Restrições): ex.: 30 km/h - L2. Posição: restrição do TU vai ACIMA do TU, sobre a faixa do circuito de cima; restrição de linha vai SOBRE o quadrinho da Linha 2 quando é L2 e ABAIXO do quadrinho da Linha 1 quando é L1.</li>
         <li>Mouse em cima do marcador: mostra se a restrição tem data programada ou não. Clique: abre a aba Restrições no detalhe.</li>
       </ul>
       <h3>Junta metálica</h3>
@@ -1320,7 +1320,7 @@ function tituloRestr(r){
     + '. Clique para ver o detalhe.';
 }
 function badgeRestr(r){
-  return '<span class="restrbadge" title="' + tituloRestr(r) + '" onclick="event.stopPropagation();goRestr(\'' + r.id + '\')">' + r.vel + ' - ' + r.linha + ' <span class="rkm">km ' + r.km + '</span></span>';
+  return '<span class="restrbadge" title="' + tituloRestr(r) + '" onclick="event.stopPropagation();goRestr(\'' + r.id + '\')">' + r.vel + ' - ' + r.linha + '</span>';
 }
 function badgeTU(t){
   const r = RESTR.filter(function(x){ return x.alvo==='TU' && x.tu===t; })[0];
