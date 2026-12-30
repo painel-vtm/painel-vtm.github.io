@@ -120,8 +120,9 @@
   /* programações — calendário semanal */
   .cal-tit{margin:18px 0 2px;font-size:16px}
   .cal-fonte{color:#94a3b8;font-size:13px;margin:0 0 10px}
-  .restrbadge{display:inline-block;color:#facc15;font-size:9px;font-weight:700;margin:2px 0 0 4px;cursor:pointer;white-space:nowrap;vertical-align:middle}
-  .restrbadge .rkm{font-size:7.5px;font-weight:400;color:#94a3b8}
+  .restrbadge{display:inline-block;color:#facc15;font-size:6.5px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.3}
+  .restr-pos{text-align:center;line-height:1.1;min-height:8px}
+  .restrbadge .rkm{font-size:5.5px;font-weight:600;color:#facc15;opacity:.85}
   .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
   .cal-nav .cal-tit{margin:0}
   .cal-seta{flex:0 0 auto;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:800;cursor:pointer}
@@ -354,7 +355,7 @@
       <ul>
         <li>No sistema, restrição e precaução são a mesma coisa.</li>
         <li>Pré-restrição é a restrição que AINDA NÃO entrou — a que vai entrar. Dá para ver antes no MapaProg, no relatório do CMA e nos parâmetros das inspeções do carro controle.</li>
-        <li>Restrição vigente aparece no esquemático como texto amarelo pequeno, sem fundo: valor e linha (ex.: 30 km/h - L2) com o km bem pequeno ao lado — no TU quando a restrição é do TU, no segmento quando é da linha.</li>
+        <li>Restrição vigente aparece no esquemático como texto bem pequeno, sem fundo, TUDO em amarelo (valor, linha e km): ex.: 30 km/h - L2 e o km ao lado. Posição: restrição do TU vai ACIMA do TU, sobre a faixa do circuito de cima; restrição de linha vai SOBRE o quadrinho da Linha 2 quando é L2 e ABAIXO do quadrinho da Linha 1 quando é L1.</li>
         <li>Mouse em cima do marcador: mostra se a restrição tem data programada ou não. Clique: abre a aba Restrições no detalhe.</li>
       </ul>
       <h3>Junta metálica</h3>
@@ -1152,14 +1153,16 @@ function montaEsquema(){
     const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
     const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += (i===7 ? '<div class="segbloco" style="flex-grow:170">' : '<div class="segbloco">')
-      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+badgeSeg(i,'L2')+'</button>'
+      + (badgeSeg(i,'L2') ? '<div class="restr-pos">'+badgeSeg(i,'L2')+'</div>' : '')
+      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+'</button>'
       + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
-      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+badgeSeg(i,'L1')+'</button>'
+      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+'</button>'
+      + (badgeSeg(i,'L1') ? '<div class="restr-pos">'+badgeSeg(i,'L1')+'</div>' : '')
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })}, true)+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button>' + badgeTU(t) + '<b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+(badgeTU(t) ? '<div class="restr-pos">'+badgeTU(t)+'</div>' : '')+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })}, true)+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button>' + '<b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
