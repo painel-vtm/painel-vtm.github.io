@@ -120,7 +120,8 @@
   /* programações — calendário semanal */
   .cal-tit{margin:18px 0 2px;font-size:16px}
   .cal-fonte{color:#94a3b8;font-size:13px;margin:0 0 10px}
-  .restrbadge{display:inline-block;background:#facc15;color:#1c1917;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;margin:2px 0 0 4px;cursor:pointer;white-space:nowrap;vertical-align:middle}
+  .restrbadge{display:inline-block;color:#facc15;font-size:9px;font-weight:700;margin:2px 0 0 4px;cursor:pointer;white-space:nowrap;vertical-align:middle}
+  .restrbadge .rkm{font-size:7.5px;font-weight:400;color:#94a3b8}
   .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
   .cal-nav .cal-tit{margin:0}
   .cal-seta{flex:0 0 auto;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:800;cursor:pointer}
@@ -1266,7 +1267,7 @@ function tituloRestr(r){
     + '. Clique para ver o detalhe.';
 }
 function badgeRestr(r){
-  return '<span class="restrbadge" title="' + tituloRestr(r) + '" onclick="event.stopPropagation();goRestr(\'' + r.id + '\')">' + r.vel + '</span>';
+  return '<span class="restrbadge" title="' + tituloRestr(r) + '" onclick="event.stopPropagation();goRestr(\'' + r.id + '\')">' + r.vel + ' - ' + r.linha + ' <span class="rkm">km ' + r.km + '</span></span>';
 }
 function badgeTU(t){
   const r = RESTR.filter(function(x){ return x.alvo==='TU' && x.tu===t; })[0];
