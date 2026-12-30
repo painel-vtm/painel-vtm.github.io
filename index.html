@@ -120,6 +120,7 @@
   /* programações — calendário semanal */
   .cal-tit{margin:18px 0 2px;font-size:16px}
   .cal-fonte{color:#94a3b8;font-size:13px;margin:0 0 10px}
+  .restrbadge{display:inline-block;background:#facc15;color:#1c1917;font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;margin:2px 0 0 4px;cursor:pointer;white-space:nowrap;vertical-align:middle}
   .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
   .cal-nav .cal-tit{margin:0}
   .cal-seta{flex:0 0 auto;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:800;cursor:pointer}
@@ -158,6 +159,7 @@
     <button class="tab" id="tab-programacoes" onclick="aba('programacoes')">Programações</button>
     <button class="tab" id="tab-trocas" onclick="aba('trocas')">Trocas de Trilho</button>
     <button class="tab" id="tab-juntas" onclick="aba('juntas')">Junta Metálica</button>
+    <button class="tab" id="tab-restr" onclick="aba('restr')">Restrições</button>
     <button class="tab" id="tab-pre" onclick="aba('pre')">Pré-restrição</button>
   </div>
 
@@ -304,10 +306,18 @@
       <div id="hist-juntas" style="display:none;margin-top:10px"></div>
     </section>
   </div>
+  <div id="aba-restr" style="display:none">
+    <section>
+      <h2>Restrições vigentes no trecho</h2>
+      <p class="muted">Restrições de velocidade em vigor no trecho, conforme a Resenha Operacional do CMA e os grupos. No esquemático, o selo amarelo mostra o valor da restrição; toque no selo para vir direto ao detalhe.</p>
+      <div id="totais-restr"></div>
+      <div id="lista-restr"></div>
+    </section>
+  </div>
   <div id="aba-pre" style="display:none">
     <section>
-      <h2>Pré-restrição — restrições anunciadas no trecho</h2>
-      <p class="muted">Restrições de velocidade/interdições anunciadas nos grupos antes de entrarem em vigor, capturadas na rotina diária de leitura. Toque no <b>▸</b> para ver os detalhes.</p>
+      <h2>Pré-restrição — restrições que vão entrar no trecho</h2>
+      <p class="muted">Restrições que ainda NÃO entraram em vigor, vistas com antecedência no MapaProg, no relatório do CMA e nos parâmetros das inspeções do carro controle. Quando entram em vigor, passam para a aba Restrições. Toque no <b>▸</b> para ver os detalhes.</p>
       <div id="totais-pre"></div>
       <div id="lista-pre"></div>
       <button class="tab" id="btn-hist-pre" type="button" onclick="toggleHistPre()" style="margin-top:12px">Ver histórico (encerradas/canceladas)</button>
@@ -1058,6 +1068,7 @@ function aba(nome){
   document.getElementById('aba-programacoes').style.display = nome==='programacoes' ? '' : 'none';
   document.getElementById('aba-trocas').style.display = nome==='trocas' ? '' : 'none';
   document.getElementById('aba-juntas').style.display = nome==='juntas' ? '' : 'none';
+  document.getElementById('aba-restr').style.display = nome==='restr' ? '' : 'none';
   document.getElementById('aba-pre').style.display = nome==='pre' ? '' : 'none';
   document.getElementById('tab-painel').classList.toggle('ativa', nome==='painel');
   document.getElementById('tab-resumo').classList.toggle('ativa', nome==='resumo');
@@ -1065,6 +1076,7 @@ function aba(nome){
   document.getElementById('tab-programacoes').classList.toggle('ativa', nome==='programacoes');
   document.getElementById('tab-trocas').classList.toggle('ativa', nome==='trocas');
   document.getElementById('tab-juntas').classList.toggle('ativa', nome==='juntas');
+  document.getElementById('tab-restr').classList.toggle('ativa', nome==='restr');
   document.getElementById('tab-pre').classList.toggle('ativa', nome==='pre');
 }
 
@@ -1086,14 +1098,14 @@ function montaEsquema(){
     const ev2 = temEvento(i,'L2'), ev1 = temEvento(i,'L1');
     const meioEv = defeitosSeg(i).some(function(d){ return !d.linha && d.evento; });
     h += (i===7 ? '<div class="segbloco" style="flex-grow:170">' : '<div class="segbloco">')
-      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+'</button>'
+      + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+badgeSeg(i,'L2')+'</button>'
       + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
-      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+'</button>'
+      + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+badgeSeg(i,'L1')+'</button>'
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
       const evTU = DEFEITOS.some(function(d){ return d.tu===t && d.evento; });
-      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })}, true)+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button><b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
+      h += '<div class="tubloco">'+tiraCDV('L2', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L2'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L2' || !d.linha); })}, true)+(evTU?'<span class="pontopisca evento tudot" title="Evento vigente neste TU"></span>':'')+'<button class="tu" data-tu="'+t+'" onclick="showTU('+t+')">'+anelSVG(a)+'<span class="dentro" data-saude="'+fmt(p)+'" data-verm="'+fmt(fatiasDe(a).vermelho)+'" data-am="'+fmt(fatiasDe(a).amarelo)+'">'+fmt(p)+'</span></button>' + badgeTU(t) + '<b>TU '+t+'</b><span>km '+TU_KM[t]+'</span>'+tiraCDV('L1', tsp[0], tsp[1], false, {items:a.items.filter(function(it){ return it.l==='L1'; }), defs:DEFEITOS.filter(function(d){ return d.tu===t && (d.linha==='L1' || !d.linha); })})+'</div>';
     }
     if(i===4) h += '</div><div class="esqfileira">'; /* quebra: 2ª fileira começa no segmento TU 121 → TU 130 */
   }
@@ -1188,17 +1200,13 @@ renderTrocas();
 // (restrição programada, interdição anunciada, velocidade a ser imposta) e registra aqui:
 // sit 'prevista' (anunciada, ainda não vale), 'vigente' (entrou em vigor), 'encerrada' ou
 // 'cancelada' (vão para o histórico). Começa vazia: só entra o que aparecer nos grupos.
-const PRE = [
- {km:'120+940', linha:'L2', vel:'30 km/h', quando:'29/12/2026', sit:'vigente', motivo:'Defeito de trilho · Superestrutura — restrição aplicada pelo CMA (veio do bandeiramento do trilho do km 120)', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026 (grupo Integração EletroVia, 30/12/2026 11:17); bandeiramento anunciado na VTM - Liderança TEC, 29/12/2026 11:23 (André)', det:'Anunciada em 29/12/2026 como bandeiramento do trilho do km 120, com restrição solicitada pelo CMA ao MCM. Na Resenha Operacional CMA de 30/12/2026 consta como restrição vigente: km 120+940, LP002 (Linha 2), defeito de trilho · Superestrutura, VMA 30 km/h, entrada 29/dez, programação: Ag. Prog. Substituição de trilho no km 120+940 (L2) programada para 07/01/2027.'},
- {km:'94+370', linha:'L2', vel:'30 km/h', quando:'30/12/2026', sit:'vigente', motivo:'Restrição na reta do AMV 4 do TU 094 — JIC 22 com lasqueamento de ponta (P0 vencido, nota 202600966686)', fonte:'VTM - Liderança TEC, 30/12/2026 08:16 (Luis Alberto); e-mail CMA Eletrovia, 30/12/2026 09:17; Integração EletroVia, 30/12/2026 11:18', det:'O CMA Eletrovia solicitou a restrição junto ao MCM por P0 vencido (PGS-006334); data fim desejada do P0: 29/12/2026. Luis Alberto informou que o CMA aplica a restrição hoje, 30/12/2026, somente para a reta do AMV 4, Linha 2. Substituição da JIC 22 programada pela PCM para 12/01/2027; previsão de retirada: em planejamento. Km da JIC 22 pelo MapaProg: 94+370. Confirmada na Resenha Operacional CMA de 30/12/2026: TU 094 AMV04, LP002, 30 km/h, entrada 30/dez.'},
- {km:'139+088', linha:'L1', vel:'50 km/h', quando:'28/12/2026', sit:'vigente', motivo:'Alerta VTI (restrição imediata) — reta do AMV 1 do TU 139', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026 (grupo Integração EletroVia, 30/12/2026 11:17); VTM - Liderança TEC, 28/12/2026 (Luis Alberto)', det:'Restrição de 50 km/h para a reta do AMV 1 do TU 139, colocada em 28/12/2026 após nova avaliação do VTI (ponto 139+093). Na Resenha CMA de 30/12/2026: km 139+088, LP001 (Linha 1), VMA 50 km/h, entrada 28/dez, programação: Ag. Diagnóstico (diagnóstico e plano de ação do VTI pendentes).'}
-];
+const PRE = [];
 function renderPre(){
   const prev = PRE.filter(function(p){ return p.sit==='prevista'; }).length;
   const vig = PRE.filter(function(p){ return p.sit==='vigente'; }).length;
   const fim = PRE.filter(function(p){ return p.sit==='encerrada' || p.sit==='cancelada'; }).length;
   document.getElementById('totais-pre').innerHTML =
-    '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#facc15">' + prev + ' prevista(s)</b> · <b style="color:#f87171">' + vig + ' vigente(s)</b> · ' + fim + ' no histórico</p>';
+    '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#facc15">' + prev + ' prevista(s)</b> · ' + fim + ' no histórico</p>';
   const rotulo = {prevista:'<b style="color:#facc15">PREVISTA</b>', vigente:'<b style="color:#f87171">VIGENTE</b>', encerrada:'<b style="color:#4ade80">ENCERRADA</b>', cancelada:'<b style="color:#94a3b8">CANCELADA</b>'};
   const ordem = {vigente:0, prevista:1, encerrada:2, cancelada:3};
   const itens = PRE.filter(function(p){ return p.sit==='prevista' || p.sit==='vigente'; })
@@ -1241,6 +1249,65 @@ function toggleHistPre(){
   el.style.display = aberto ? 'none' : '';
   btn.textContent = aberto ? 'Ver histórico (encerradas/canceladas)' : 'Ocultar histórico';
 }
+
+// ===== RESTRIÇÕES VIGENTES — aba própria + selo amarelo no esquemático (André, 30/12/2026) =====
+// Selo pequeno AMARELO com o valor da restrição: no TU quando a restrição é do TU,
+// no segmento quando é da linha. Mouse em cima (title): diz se tem data programada ou não.
+// Clique no selo: abre a aba Restrições já no detalhe da restrição.
+const RESTR = [
+ {id:'tu94', alvo:'TU', tu:94, km:'94+370', linha:'L2', vel:'30 km/h', desde:'30/12/2026', prog:'12/01/2027', progTxt:'substituição da JIC 22 programada pela PCM', localCurto:'TU 094, AMV 4, reta', motivo:'JIC 22 com lasqueamento de ponta — P0 vencido (nota 202600966686); restrição somente para a reta do AMV 4 do TU 094', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; VTM - Liderança TEC, 30/12/2026 08:16 (Luis Alberto); e-mail CMA Eletrovia, 30/12/2026 09:17', det:'O CMA Eletrovia solicitou a restrição junto ao MCM por P0 vencido (PGS-006334); data fim desejada do P0: 29/12/2026. Km da JIC 22 pelo MapaProg: 94+370.'},
+ {id:'tu139', alvo:'TU', tu:139, km:'139+088', linha:'L1', vel:'50 km/h', desde:'28/12/2026', prog:null, progTxt:'aguardando diagnóstico do VTI', localCurto:'TU 139, AMV 1, reta', motivo:'Alerta VTI (restrição imediata) — reta do AMV 1 do TU 139 (ponto 139+093)', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; VTM - Liderança TEC, 28/12/2026 (Luis Alberto)', det:'Restrição colocada em 28/12/2026 após nova avaliação das informações do VTI. Na Resenha CMA de 30/12/2026: Ag. Diagnóstico — diagnóstico e plano de ação pendentes, sem data programada.'},
+ {id:'km120', alvo:'SEG', seg:4, km:'120+940', linha:'L2', vel:'30 km/h', desde:'29/12/2026', prog:'07/01/2027', progTxt:'substituição de trilho programada (aba Programações)', localCurto:'km 120+940, Linha 2', motivo:'Defeito de trilho · Superestrutura — veio do bandeiramento do trilho do km 120', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; bandeiramento anunciado na VTM - Liderança TEC, 29/12/2026 11:23 (André)', det:'Anunciada em 29/12/2026 como bandeiramento do trilho do km 120, com restrição solicitada pelo CMA ao MCM. Na Resenha CMA de 30/12/2026 consta vigente desde 29/dez (Ag. Prog.). Substituição de trilho no km 120+940, Linha 2, programada para 07/01/2027.'}
+];
+function tituloRestr(r){
+  return 'Restrição vigente — ' + r.localCurto + ': ' + r.vel
+    + (r.prog ? '. Data programada: ' + r.prog + ' (' + r.progTxt + ')' : '. Sem data programada' + (r.progTxt ? ' — ' + r.progTxt : ''))
+    + '. Clique para ver o detalhe.';
+}
+function badgeRestr(r){
+  return '<span class="restrbadge" title="' + tituloRestr(r) + '" onclick="event.stopPropagation();goRestr(\'' + r.id + '\')">' + r.vel + '</span>';
+}
+function badgeTU(t){
+  const r = RESTR.filter(function(x){ return x.alvo==='TU' && x.tu===t; })[0];
+  return r ? badgeRestr(r) : '';
+}
+function badgeSeg(i, ln){
+  const r = RESTR.filter(function(x){ return x.alvo==='SEG' && x.seg===i && x.linha===ln; })[0];
+  return r ? badgeRestr(r) : '';
+}
+function renderRestr(){
+  document.getElementById('totais-restr').innerHTML =
+    '<p style="font-size:17px;margin:6px 0 2px"><b style="color:#f87171">' + RESTR.length + ' vigente(s)</b></p>';
+  if(RESTR.length===0){
+    document.getElementById('lista-restr').innerHTML = '<p class="muted">Nenhuma restrição vigente no trecho no momento.</p>';
+    return;
+  }
+  let h = '<div class="tabwrap"><table><tr><th>Km</th><th>Linha</th><th>Restrição</th><th>Desde</th><th>Data programada</th><th>Situação</th><th></th></tr>';
+  RESTR.forEach(function(r, idx){
+    h += '<tr><td><b>' + r.km + '</b></td><td>' + r.linha + '</td><td>' + r.vel + '</td><td>' + r.desde + '</td><td>' + (r.prog ? r.prog : 'Sem data programada') + '</td><td><b style="color:#f87171">VIGENTE</b></td>'
+      + '<td><button class="tab" type="button" id="restr-btn-' + idx + '" onclick="toggleRestrDetalhe(' + idx + ')" title="Ver detalhes">▸</button></td></tr>';
+    h += '<tr id="restr-det-' + idx + '" style="display:none"><td colspan="7" style="background:#0f172a;color:#cbd5e1">'
+      + '<b>Local:</b> ' + r.localCurto + '<br><b>Motivo:</b> ' + (r.motivo || '—') + '<br><b>Fonte:</b> ' + (r.fonte || '—') + '<br><b>Detalhe:</b> ' + (r.det || '—') + '</td></tr>';
+  });
+  document.getElementById('lista-restr').innerHTML = h + '</table></div>';
+}
+function toggleRestrDetalhe(idx){
+  const row = document.getElementById('restr-det-' + idx);
+  const btn = document.getElementById('restr-btn-' + idx);
+  const aberto = row.style.display !== 'none';
+  row.style.display = aberto ? 'none' : '';
+  btn.textContent = aberto ? '▸' : '▾';
+}
+function goRestr(id){
+  const idx = RESTR.findIndex(function(x){ return x.id===id; });
+  if(idx<0) return;
+  aba('restr');
+  const row = document.getElementById('restr-det-' + idx);
+  if(row && row.style.display==='none') toggleRestrDetalhe(idx);
+  const btn = document.getElementById('restr-btn-' + idx);
+  if(btn) btn.scrollIntoView({block:'center'});
+}
+renderRestr();
 renderJuntas();
 renderPre();
 renderProgramacoes();
