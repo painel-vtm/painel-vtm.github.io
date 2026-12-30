@@ -39,7 +39,7 @@
   .esquema{display:flex;flex-direction:column;padding:14px 2px 6px;gap:14px}
   .esqfileira{display:flex;align-items:center;gap:6px}
   .esqfileira + .esqfileira{margin-top:16px}
-  .segbloco{flex:132 1 0;min-width:84px;display:flex;flex-direction:column;gap:5px}
+  .segbloco{flex:132 1 0;min-width:84px;display:flex;flex-direction:column;gap:5px;position:relative}
   .segbar{display:block;width:100%;text-align:left;background:#0f172a;border:1px solid #334155;border-left:6px solid #475569;border-radius:6px;color:#e2e8f0;padding:6px 8px;font-size:12.5px;cursor:pointer;line-height:1.35}
   .segbar b{font-size:13px}
   .segbar:hover,.segbar.sel{border-color:#38bdf8}
@@ -91,8 +91,6 @@
   .cdvseg{border-top:1px dashed #7d8aa0;border-left:1px solid #334155;padding:0 1px;font-size:7px;line-height:1.15;color:#94a3b8;text-align:center;overflow:hidden;white-space:nowrap;min-width:0;box-sizing:border-box}
   .cdvseg:first-child{border-left:none}
   .tubloco .cdvs{margin:1px 0}
-  .tubloco .cdvs.acima{margin-bottom:5px}
-  .tubloco .cdvs:not(.acima){margin-top:5px}
   .cdvs.inbar{margin-top:3px}
   .cdvs.acima .cdvseg{border-top:none;border-bottom:1px dashed #7d8aa0}
   .cdvseg.sel{outline:2px solid #38bdf8;outline-offset:-1px;font-weight:700;background:rgba(56,189,248,.16)}
@@ -124,7 +122,8 @@
   .cal-tit{margin:18px 0 2px;font-size:16px}
   .cal-fonte{color:#94a3b8;font-size:13px;margin:0 0 10px}
   .restrbadge{display:inline-block;color:#facc15;font-size:6.5px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.3}
-  .restr-pos{text-align:center;line-height:1.1;min-height:8px}
+  .restr-pos{position:absolute;bottom:100%;left:0;right:0;text-align:center;line-height:1.1;padding-bottom:2px;z-index:5}
+  .restr-pos.abaixo{bottom:auto;top:100%;padding-bottom:0;padding-top:2px}
   .restrbadge .rkm{font-size:8.5px;font-weight:600;color:#facc15}
   .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
   .cal-nav .cal-tit{margin:0}
@@ -1164,7 +1163,7 @@ function montaEsquema(){
       + '<button class="segbar'+(ev2?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L2" onclick="showSeg('+i+',\'L2\')"><small>LINHA 2</small>'+(ev2?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L2', sp[0], sp[1], true, {items:s.L2.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L2' || !d.linha; })})+'</button>'
       + (meioEv ? '<div class="segmeio"><span class="pontopisca evento" title="Evento vigente neste segmento"></span></div>' : '')
       + '<button class="segbar'+(ev1?' pisca-evento':'')+'" data-seg="'+i+'" data-ln="L1" onclick="showSeg('+i+',\'L1\')"><small>LINHA 1</small>'+(ev1?' <span class="pontopisca evento" title="Evento vigente nesta linha"></span>':'')+tiraCDV('L1', sp[0], sp[1], true, {items:s.L1.items, defs:defeitosSeg(i).filter(function(d){ return d.linha==='L1' || !d.linha; })})+'</button>'
-      + (badgeSeg(i,'L1') ? '<div class="restr-pos">'+badgeSeg(i,'L1')+'</div>' : '')
+      + (badgeSeg(i,'L1') ? '<div class="restr-pos abaixo">'+badgeSeg(i,'L1')+'</div>' : '')
       + '</div>';
     if(i<9){
       const t = TU_LIST[i], a = DATA.tus[String(t)], p = saudeDe(a), et = estadoTU(t), tsp = TU_SPAN[t];
