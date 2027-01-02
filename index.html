@@ -640,7 +640,7 @@ function caixaDefeitos(lista, titulo){
 const RESTR = [
  {id:'tu94', alvo:'TU', tu:94, km:'94+370', linha:'L2', vel:'30 km/h', desde:'30/12/2026', prog:'12/01/2027', progTxt:'substituição da JIC 22 programada pela PCM', localCurto:'TU 094, AMV 4, reta', motivo:'JIC 22 com lasqueamento de ponta — P0 vencido (nota 202600966686); restrição somente para a reta do AMV 4 do TU 094', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; VTM - Liderança TEC, 30/12/2026 08:16 (Luis Alberto); e-mail CMA Eletrovia, 30/12/2026 09:17', det:'O CMA Eletrovia solicitou a restrição junto ao MCM por P0 vencido (PGS-006334); data fim desejada do P0: 29/12/2026. Km da JIC 22 pelo MapaProg: 94+370.'},
  {id:'tu139', alvo:'TU', tu:139, km:'139+088', linha:'L1', vel:'50 km/h', desde:'28/12/2026', prog:null, progTxt:'aguardando diagnóstico do VTI', localCurto:'TU 139, AMV 1, reta', motivo:'Alerta VTI (restrição imediata) — reta do AMV 1 do TU 139 (ponto 139+093)', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; VTM - Liderança TEC, 28/12/2026 (Luis Alberto)', det:'Restrição colocada em 28/12/2026 após nova avaliação das informações do VTI. Na Resenha CMA de 30/12/2026: Ag. Diagnóstico — diagnóstico e plano de ação pendentes, sem data programada.'},
- {id:'km120', alvo:'SEG', seg:4, km:'120+940', linha:'L2', vel:'30 km/h', desde:'29/12/2026', prog:'07/01/2027', progTxt:'substituição de trilho programada (aba Programações)', localCurto:'km 120+940, Linha 2', motivo:'Defeito de trilho · Superestrutura — veio do bandeiramento do trilho do km 120', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; bandeiramento anunciado na VTM - Liderança TEC, 29/12/2026 11:23 (André)', det:'Anunciada em 29/12/2026 como bandeiramento do trilho do km 120, com restrição solicitada pelo CMA ao MCM. Na Resenha CMA de 30/12/2026 consta vigente desde 29/dez (Ag. Prog.). Substituição de trilho no km 120+940, Linha 2, programada para 07/01/2027.'}
+ {id:'km120', alvo:'SEG', seg:4, km:'120+940', linha:'L2', vel:'30 km/h', desde:'29/12/2026', prog:'02/01/2027', progTxt:'substituição de trilho programada (aba Programações)', localCurto:'km 120+940, Linha 2', motivo:'Defeito de trilho · Superestrutura — veio do bandeiramento do trilho do km 120', fonte:'Resenha Operacional CMA — Via Permanente, 30/12/2026; bandeiramento anunciado na VTM - Liderança TEC, 29/12/2026 11:23 (André)', det:'Anunciada em 29/12/2026 como bandeiramento do trilho do km 120, com restrição solicitada pelo CMA ao MCM. Na Resenha CMA de 30/12/2026 consta vigente desde 29/dez (Ag. Prog.). Substituição de trilho no km 120+940, Linha 2: prevista inicialmente para 07/01/2027 e antecipada pelo Plantão Eletrovia de 01/01/2027 para 02/01/2027, das 07:00 às 08:00 (programação 149684).'}
 ];
 const HISTORICO = [
   {data:'31/12/2026', tipo:'defeito', titulo:'Evento — obstrução de via por árvore no km 149+900, Linha 1 — encerrado', local:'km 149+900, Linha 1 — entre o TU 149 e o TU 157', detalhe:'às 09:15 o trem M108 avistou uma árvore de grande porte sobre a Linha 1 e parou a tempo, sem atingir. O Alfa 31 chegou às 10:00 e pediu apoio da brigada para o corte; a equipe da Infra chegou ao local no fim da manhã; às 11:58 o Alfa 31 pegou tempo de 50 minutos para a retirada com a equipe da Infra. Linha 1 liberada às 12:28, após a retirada da árvore (informe FINALIZADO do EFC às 12:57). Sem restrição remanescente.'},
@@ -795,6 +795,11 @@ function renderHistorico(){
 // ou 'perda') e, se houver, exec (detalhe da execução/perda) — o selo aparece no
 // card seguindo a mesma ordem do Resumo (programado × feito × perdas).
 const PROGRAMACOES = [
+  {grupo:'Sábado — 02/01/2027 · Plantão Eletrovia (Integração, 01/01/2027)', itens:[
+    {data:'Sáb 02/01/2027', hora:'07:00', faixa:'149684', equipe:'SUPER', servico:'Substituição de trilho — retirada de restrição', local:'km 120+940, Linha 2 — entre o TU 113 e o TU 121 (faixa km 114+145 a 121+549)', duracao:'1h', status:'programado'},
+    {data:'Sáb 02/01/2027', hora:'12:30', faixa:'148670', equipe:'SUPER', servico:'Substituição de fixação/palheta', local:'km 148+163 e km 148+499, Linha 1 — entre o TU 139 e o TU 149 (faixa km 139+355 a 149+589)', duracao:'2h', status:'programado'},
+    {data:'Sáb 02/01/2027', equipe:'Carro US', servico:'Inspeção ultrassom', local:'km 76+713 a 86+169 — início do trecho, até o TU 085', status:'programado'}
+  ]},
   {grupo:'11/12/2026 · quadro D+1 (Judson)', itens:[
     {data:'11/12/2026', hora:'13:00', faixa:'146840', equipe:'Rodrigo (Elétrica)', servico:'Preventiva elétrica da máquina de chave do TU 085 + substituição de dormente + substituição de fixação', local:'TU 085, Linha 2 · dormente no km 90+230, Linha 2 (entre o TU 085 e o TU 094) · fixação no km 82+905, Linha 2 (entre o início do trecho e o TU 085)', duracao:'3h', status:'programado'},
     {data:'11/12/2026', hora:'06:30', faixa:'146839', equipe:'Ítalo (Linha)', servico:'Substituição de trilho', local:'km 91+815, Linha 1, lado direito — entre o TU 085 e o TU 094', duracao:'4h', status:'programado'},
@@ -879,7 +884,7 @@ const PROGRAMACOES = [
     {data:'Ter 05/01/2027', equipe:'AMV', servico:'MP TU 157', local:'TU 157', status:'programado'},
     {data:'Qua 06/01/2027', hora:'08:00', equipe:'SUPER', servico:'Substituição de trilho', local:'km 157+500, Linha 1 — entre o TU 157 e o fim do trecho', duracao:'4h', status:'programado'},
     {data:'Qua 06/01/2027', equipe:'AMV', servico:'MP TU 113', local:'TU 113', status:'programado'},
-    {data:'Qui 07/01/2027', hora:'08:00', equipe:'SUPER', servico:'Substituição de trilho', local:'km 120+940, Linha 2 — entre o TU 113 e o TU 121', duracao:'5h', status:'programado'},
+    {data:'Qui 07/01/2027', hora:'08:00', equipe:'SUPER', servico:'Substituição de trilho — ANTECIPADA para 02/01/2027 (ver grupo de 02/01)', local:'km 120+940, Linha 2 — entre o TU 113 e o TU 121', duracao:'5h', status:'programado'},
     {data:'Qui 07/01/2027', hora:'14:30', equipe:'SUPER', servico:'Descarga de brita', local:'km 82, Linha 1 — entre o início do trecho (km 81+970) e o TU 085', duracao:'6 HNT', status:'programado'},
     {data:'Qui 07/01/2027', equipe:'AMV', servico:'MP JIC 109+719', local:'km 109+719 — entre o TU 105 e o TU 113', status:'programado'},
     {data:'Sex 08/01/2027', hora:'07:00', equipe:'SUPER', servico:'Substituição de MCH TU 130', local:'TU 130, Linha 1', duracao:'6h', status:'programado'},
@@ -889,7 +894,7 @@ const PROGRAMACOES = [
 ];
 // Dia de referência do painel (hoje): a coluna dele fica destacada no
 // calendário. Atualizar junto com os quadros a cada leitura dos grupos.
-const HOJE_PROG = '2026-12-30';
+const HOJE_PROG = '2027-01-02';
 function progChave(txt){
   const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(txt || '');
   return m ? (m[3] + '-' + m[2] + '-' + m[1]) : null;
